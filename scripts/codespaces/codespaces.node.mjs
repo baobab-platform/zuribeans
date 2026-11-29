@@ -7,7 +7,7 @@ import { externalPackages, failureHint, bootstrap } from "./bootstrap.mjs"
 const root = resolve(fileURLToPath(new URL("../..", import.meta.url)))
 const config = JSON.parse(readFileSync(resolve(root, ".devcontainer/devcontainer.json"), "utf8"))
 const manifest = JSON.parse(readFileSync(resolve(root, "package.json"), "utf8"))
-test("private image pinned to publisher v1.5.1 digest and prebuild contains no registry auth", () => {
+test("private image pinned to publisher v1.4.4 frontend digest and prebuild contains no registry auth", () => {
   assert.equal(
     config.image,
     "ghcr.io/baobab-platform/baobab-dev:1.4.4-frontend@sha256:1b3165067912eacbca96b576efb67e0428850b1ff1a953aa9013127a01635371",
