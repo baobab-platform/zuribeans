@@ -15,10 +15,7 @@
     "COREPACK_ENABLE_DOWNLOAD_PROMPT": "0",
     "COREPACK_HOME": "/home/vscode/.cache/baobab-corepack"
   },
-  "forwardPorts": [
-    3000,
-    6006
-  ],
+  "forwardPorts": [3000, 6006],
   "portsAttributes": {
     "3000": {
       "label": "ZuriBeans Next.js",
@@ -55,9 +52,7 @@
           }
         }
       },
-      "openFiles": [
-        "README.md"
-      ]
+      "openFiles": ["README.md"]
     },
     "vscode": {
       "extensions": [
