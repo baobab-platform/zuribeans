@@ -6,101 +6,108 @@ navigation, content composition and buying journeys. Baobab Trade owns commerce.
 ## Runtime flow
 
 Customer requests reach Next.js. Server Components call application-level functions in
-`src/lib/medusa`; that adapter calls Medusa's Store API with the storefront publishable
+src/lib/medusa; that adapter calls Medusa's Store API with the storefront publishable
 key. Components never call Medusa directly. ERP and Pulse are not browser dependencies.
 
 ## Data behaviour
 
-| Data                    | Rendering and cache rule                                                          |
-| ----------------------- | --------------------------------------------------------------------------------- |
-| Marketing content       | Static/server rendered                                                            |
-| Public catalogue        | Server rendered; revalidation may be added after catalogue volatility is measured |
-| Availability            | Dynamic or short-lived                                                            |
-| Buyer pricing           | Authenticated, private and never placed in a shared cache                         |
-| Cart, account, checkout | Dynamic and private                                                               |
+| Data | Rendering and cache rule |
+| --- | --- |
+| Marketing content | Static/server rendered |
+| Public catalogue | Server rendered; revalidation may be added after catalogue volatility is measured |
+| Availability | Dynamic or short-lived |
+| Buyer pricing | Authenticated, private and never placed in a shared cache |
+| Cart, account, checkout | Dynamic and private |
 
 ## B2B capability ownership
 
 Medusa-native products, customers, customer groups, sales channels, price lists, carts and
 orders must be used first. Company hierarchies, quotation workflows, saved lists, purchasing
-approval and credit terms require Trade contracts before frontend implementation. ERP
-documents normally flow through Trade rather than direct browser-to-ERP calls.
+approval and credit terms require accepted Trade contracts before frontend implementation.
+ERP documents normally flow through Trade rather than direct browser-to-ERP calls. The
+existence of an estate route or BFF adapter does not establish the corresponding Trade
+operation's authority or native acceptance.
 
 ## Market context
 
 Zuribeans supports Uganda and South Africa from the outset (see
-`docs/adr/0004-market-context-resolution.md`). `src/proxy.ts` resolves one active market per
-request — an explicit `?market=` query param, then the visitor's `zb_market` cookie, then the
-deployment's configured default (`NEXT_PUBLIC_DEFAULT_MARKET`) — and exposes it to Server
-Components via `src/lib/market/request.ts`. The resolved market's `countryCode` is passed to
-Medusa's Store API as pricing context (`country_code`); nothing about a market is ever
-hardcoded into a component. `src/lib/market/markets.ts` mirrors the exact candidate
-`marketKey`s Trade already bootstraps (`zuribeans_ug`, `zuribeans_za`) rather than inventing a
-parallel identifier; see the gap this still leaves open below.
+docs/adr/0004-market-context-resolution.md). src/proxy.ts resolves one active market per
+request — an explicit ?market= query param, then the visitor's zb_market cookie, then the
+deployment's configured default (NEXT_PUBLIC_DEFAULT_MARKET) — and exposes it to Server
+Components via src/lib/market/request.ts. The resolved market's countryCode is passed to
+Medusa's Store API as pricing context (country_code); nothing about a market is ever
+hardcoded into a component. src/lib/market/markets.ts mirrors the exact candidate
+marketKey values Trade already bootstraps (zuribeans_ug, zuribeans_za) rather than inventing a
+parallel identifier. These are presentation/pricing selectors, not legal-actor, tenant,
+entitlement or privilege assertions; Control Plane remains authoritative for actual market
+records and context.
 
-## Buyer identity
+## Buyer identity and consequential operations
 
-Authentication uses Medusa's native customer identity (see
-`docs/adr/0005-buyer-session-storage.md`) — there is no separate Zuribeans identity store.
-`src/app/register` creates a Medusa customer (email, password, name, `company_name`) via
-`sdk.auth.register` + `sdk.store.customer.create` + `sdk.auth.login`, following Medusa's
-documented registration sequence exactly. `src/app/login` authenticates with `sdk.auth.login`.
-Both persist the resulting JWT through `src/lib/auth/session-storage.ts`, a `CustomStorage`
-adapter backed by an httpOnly, secure, `SameSite=lax` cookie — the token never reaches
-client-side JavaScript. `src/app/account` is a protected layout: `getCurrentCustomer()`
-(`src/lib/auth/customer.ts`) resolves the signed-in customer from that cookie, or `null` on any
-failure (no session, expired token, Trade unreachable), and the layout redirects to `/login`
-when it is `null`.
+The Medusa customer session described in ADR 0005 remains a commerce/customer session. The
+customer JWT is stored server-side in an httpOnly, secure, SameSite=lax cookie and is never
+exposed to client-side JavaScript. It can support the legacy customer-facing catalogue/account
+experience, but it is not platform identity evidence and does not prove a canonical Principal,
+Tenant, buyer Organisation, membership, seller mandate or purchasing authority.
 
-Signing in is deliberately not the same as being an approved trading account: the `/account`
-dashboard states plainly that catalogue pricing, quotations, orders, shipments and invoices
-unlock only once a buyer organisation is reviewed and approved — a workflow this repository
-does not yet implement, because it needs the company/approval-flow contracts Trade has not
-published (see the gaps below). Do not wire pricing, quoting or ordering to a merely
-authenticated customer.
+ADR 0015 defines a separate standards-based confidential IAM BFF. Its login/callback/session
+flow holds tokens server-side, validates issuer/audience/nonce and introspection, and returns
+only a minimal session summary to the browser. The BFF does not create identity or resolve
+Control Plane context. CP and Trade remain authoritative for Principal/context and buyer
+membership/operation authority respectively. The BFF's buyer-commit adapter
+(src/lib/iam/buyer/commit.ts) forwards a bounded cart/organisation/market selection and
+idempotency key to Trade; it does not accept browser-calculated tax, freight, total, seller
+mandate or canonical event facts. Trade must independently re-resolve and enforce every
+consequential fact at native execution time.
+
+A successful sign-in is not KYB, buyer approval, supplier qualification, seller authority,
+credit approval or permission to trade. No operation may proceed on a Medusa token alone.
+Current IAM session, workload credential, audience/scope, CP grant/binding, server-derived
+context, legal actor and any required transaction-bound approval must be revalidated at the
+consequential execution point. Missing, stale, revoked or unavailable authority fails closed.
+The buyer-commit source path is not by itself proof of an accepted connected Trade operation,
+native persistence, atomic approval redemption or production capability.
 
 ## Supplier registration
 
-Zuribeans is two-sided: it also owns supplier registration and qualification (see
-`docs/adr/0006-supplier-registration-data-ownership.md`). `/sourcing/become-a-supplier` is the
-public entry point; `/supplier/apply` collects organisation details, a primary contact, one or
-more structured product-capability declarations (`src/lib/supplier/categories.ts` — an
-extensible category registry, never per-product columns) and optional certifications; `/supplier`
-shows the applicant their current lifecycle state and declared (not yet verified) capabilities.
+Zuribeans is two-sided: it also owns supplier application data and the applicant experience
+(see docs/adr/0006-supplier-registration-data-ownership.md). The public supplier entry point
+and application collect organisation details, a primary contact, structured product-capability
+declarations and optional certifications. Declared capabilities are applicant assertions, not
+verified supplier or product eligibility.
 
-Unlike buyers, there is no other system anywhere in this ecosystem that models suppliers at all
-— Medusa has no vendor concept, Control Plane has no canonical Organisation, and ERP integration
-does not exist — so this is the first Zuribeans-owned persistent state (a Postgres database via
-Drizzle, `SUPPLIER_DB_URL`, read only in `src/lib/db/client.ts`; never shared with or a copy of
-any Baobab engine's database). The full lifecycle from the brief
-(`src/lib/supplier/lifecycle.ts`: `draft → submitted → under_review → … → active`) is modelled
-and tested even though this increment only ever exercises `draft → submitted` — there is no
-staff review surface yet, and every status change is recorded in `supplier_status_events` for
-when one exists.
+The supplier application database is ZuriBeans-owned state in PostgreSQL via Drizzle and
+SUPPLIER_DB_URL; it is never shared with or a copy of any Baobab engine database. It is not
+authoritative for canonical Organisation, legal actor, supplier qualification, ERP Business
+Partner, product eligibility or commercial entitlement. Staff review and owner-system linkage
+must use the applicable canonical owner contracts; no local status can grant trading authority.
 
-Suppliers authenticate with the same Medusa customer identity as buyers (`getCurrentCustomer()`)
-rather than a parallel identity system — `supplier_organisations.medusa_customer_id` is the
-join. `/login` and `/register` accept a `next` parameter (validated by
-`src/lib/auth/safe-redirect.ts` against open-redirect payloads) so a supplier arriving from the
-public site returns to `/supplier/apply` after signing in rather than landing on the buyer
-dashboard; `src/lib/auth/require-customer.ts` reads the actual requested path from a header
-`src/proxy.ts` sets, so a protected layout's redirect never loses a nested route (e.g.
-`/supplier/apply`, not just `/supplier`).
+Supplier-facing legacy sign-in may reuse the Medusa customer session for continuity, but that
+session proves only the associated commerce customer. The join to a supplier application is
+not a platform identity or approval assertion. Redirect handling must continue to use the
+safe-relative-path validator and reject cross-role workspace redirects.
 
-## Remaining upstream gaps (see `contracts.lock.yaml`)
+## Remaining upstream gaps and evidence boundaries
 
-- Trade has not published company accounts, quotation, saved-list or approval-flow contracts,
-  so buyer organisations, RFQs and contract pricing remain out of scope here until they exist.
-- Control Plane has not registered or activated real Market records, so the market keys above
-  are candidates pinned to Trade's own bootstrap config, not resolved `market_id`s. Reconcile
-  them once Control Plane's `market.market` table is implemented.
-- Control Plane's Digital Estate representation is a stub (tenant/name/domain/status only);
-  richer estate registration (business model, markets, capability bindings) needs an ADR in
-  `baobab-platform/baobab-cp` before this repository can consume it.
-- No ERP Business Partner mapping, no event publishing (no broker exists in this ecosystem yet),
-  no document/object storage for certifications, and no staff qualification review UI — see
-  ADR 0006 for why each is deferred rather than faked.
+Consult contracts.lock.yaml and the v3 execution register. The following are independent owner
+dependencies, not permission to invent local contracts:
+
+- Trade company membership, quotation, approval and seller-authority operations require
+  accepted owner contracts and native execution enforcement before the corresponding journey
+  can be enabled.
+- Control Plane market records, Organisation/Tenant onboarding, legal-actor relationships,
+  grants and bindings require current CP-owned records and evidence.
+- IAM runtime/client registration, workload credentials, revocation and protected assurance
+  require IAM-owned acceptance. Synthetic issuer tests are not connected identity acceptance.
+- ERP Business Partner mapping, native posting guards, inventory/title and financial
+  reconciliation require ERP-owned native proof.
+- CMS publication, withdrawal, locale and cache parity require the accepted CMS delivery
+  contract and provider evidence.
+- Carrier transport, customs, document issuance, tax, PSP/bank movement and statutory
+  approvals require their respective independent providers and authorities.
+- Protected AWS credentials, network, KMS, residency, backup/restore and signed promotion
+  require Infrastructure/Security acceptance.
 
 The organisational classification mismatch this document used to record (Shared ADR-0001
-describing Zuribeans as B2C/Astro) has been resolved upstream: Shared now classifies Zuribeans
-as B2B/Next.js in both ADR-0001 and `contracts/legal-entity/registry.yaml`.
+describing Zuribeans as B2C/Astro) has been resolved upstream: Shared classifies Zuribeans
+as B2B/Next.js in its canonical records.
