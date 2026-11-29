@@ -1,15 +1,96 @@
-# ZuriBeans Go-Live Masterplan v2.0
+# ZuriBeans Go-Live Masterplan v3.0
 
 ## Independent, governed, multi-market B2B cross-border trade
 
 **ID:** ZB-GOLIVE-MP-001  
-**Version:** 2.0  
-**Status:** Accepted — programme governance baseline, 21 October 2026; published by #126  
+**Version:** 3.0  
+**Status:** Proposed — 29 November 2026; supersedes v2.0 on approval (historical baseline: #126, 21 October 2026)  
 **Owner:** ZuriBeans business sponsor and digital-estate delivery owner  
 **Supersedes:** [Original unversioned plan](../adr/ZuriBeans%20Go-Live%20Implementation%20Plan%20%E2%80%94%20Multi-Market%20B2B%20Cross-Border%20Trading.md), retained as historical requirements and gate inventory  
 **Governing:** [Shared EA v2.3](https://github.com/baobab-platform/shared/blob/main/docs/architecture/EA-implementation-plan-v2.3-2026-10-20.md), Accepted Shared ADRs and contracts, including the retained [EA v2.2 L4 scenario ID matrix](https://github.com/baobab-platform/shared/blob/main/docs/architecture/ea-v2.2-integration-acceptance-matrix.md); [Nabhold Go-Live v2.0](https://github.com/baobab-platform/nabhold/blob/main/docs/go-live/NAB-GOLIVE-MP-001.md) for corporate relationships only.
 
 > Acceptance of this **programme** is neither evidence of incorporation nor market permission, a production capability grant, certified customs/tax/PSP activity, a Gate D/E pass, or a release GO. External facts and provider evidence remain independent.
+
+## 0. Development-first delivery mandate
+
+This major revision changes programme sequencing and acceptance policy, not canonical authority, legal permission or Shared EA gates. Develop the largest coherent business scope across R0–R3 in parallel, using isolated real components and synthetic data. Release order remains governed; development order is not release order. No protected staging, production credentials, incorporation, external certification or live settlement is required merely to implement an inactive capability.
+
+### Acceptance boundaries
+
+| Boundary                     | Minimum evidence                                                                                                                                                                                                       | Does not require                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| D1 — mergeable increment     | Accepted applicable contracts, scoped implementation, targeted positive and negative validation, reproducible build, applicable security checks and required reviews, and migration/rollback evidence where applicable | Whole capability completion, protected deployment or external certification |
+| D2 — native implementation   | Work-package-level completion of all applicable native requirements and proof of real persistence and transaction behaviour                                                                                            | Live external providers                                                     |
+| D3 — connected development   | Real components, disposable environment, synthetic actors/data, exact source pins, independent durable readback, refusals/replay and teardown                                                                          | Production credentials or legal activation                                  |
+| D4 — work-package acceptance | Original Shared EA cases and evidence requirements satisfied                                                                                                                                                           | Production GO                                                               |
+| S — protected staging        | Applicable EA Gate D, protected infrastructure, provider and security qualification                                                                                                                                    | Automatic production activation                                             |
+| P — production               | EA Gate E, release-specific legal/business/security/operations approval and CP activation                                                                                                                              | Unrelated future release completion                                         |
+
+D1–D4 are local reporting labels, not new Shared gates. A safe, independently useful increment may satisfy D1 before D2 or D3 is complete. A missing dependency blocks only the affected proof or execution, not unrelated source work. Implement adapters against accepted contracts; proposed contracts may be explored in isolated tests but cannot become canonical or active until accepted. No dummy success, fake grants, bypass switches or parallel authority. Test doubles are labelled and cannot establish native or connected acceptance.
+
+### Minimum development security
+
+Keep authentication and authorisation at consequential execution points, current server-derived context, tenant isolation, least privilege, input validation, safe secrets handling, dependency and secret scanning, applicable threat analysis, replay/idempotency, monetary correctness and transaction integrity. Test wrong audience, tenant, actor, stale/revoked authority and absent grant where applicable. Use isolated networks, disposable databases, synthetic identities and non-production credentials; prevent outbound live payment, customs, carrier and messaging effects. Deny by default if an authority is unavailable. Do not defer known exploitable defects or mandatory repository controls. Apply independent review where required by governing policy.
+
+Defer environment-specific security acceptance only: protected IAM/workload credential custody, physical authenticator qualification, production KMS/network controls, signed deployment promotion, operational penetration testing, actual provider certification, residency/legal evidence, live recovery and incident exercises, and release sign-off. Implement and test the corresponding mechanisms now. Physical A3/A4 evidence remains necessary before enabling applicable operations; no lower-assurance substitution.
+
+### EA implementation evidence baseline
+
+Source: [Shared #472](https://github.com/baobab-platform/shared/pull/472), reviewed head `afac560d6c63fd7d47b557a2134d4dc1e76a6415f`, merged 29 November at `21bb6787b4f01e2553cda7d0c2ec49a7848dff15`; [immutable register](https://github.com/baobab-platform/shared/blob/21bb6787b4f01e2553cda7d0c2ec49a7848dff15/docs/architecture/ea-dev-implementation-register.md). Observed 28 November; historical runtime dates remain unchanged and observations older than seven days are stale. Source reconciliation is not fresh runtime evidence.
+
+| Package | Register assessment         | ZuriBeans delivery action                                                      |
+| ------- | --------------------------- | ------------------------------------------------------------------------------ |
+| DEV-00  | Accepted source             | Maintain decision and evidence precedence                                      |
+| DEV-01  | Accepted scoped development | Reuse disposable integration lifecycle                                         |
+| DEV-02  | Accepted scoped development | CP-owned synthetic Organisation/tenant/mandate fixtures                        |
+| DEV-03  | Accepted scoped development | Real issuer and current CP authority; refresh compatible pins                  |
+| DEV-04  | Accepted scoped development | Reuse seven-case INT-03C patterns without claiming new passes                  |
+| DEV-05  | Accepted scoped development | Reuse Nabhold CMS/BFF patterns; 14 historical cases passed                     |
+| DEV-06  | Accepted scoped development | Reuse headless client pattern; 18 historical cases passed                      |
+| DEV-07  | Partial                     | P0 RFQ, quotation, native buyer commitment, approval and ERP/documentary joins |
+| DEV-08  | Partial                     | TMS/Thamani transport, holds, documents and provider-bound authority           |
+| DEV-09  | Partial                     | ERP, Payments, Kill Bill, CP INTERNAL eligibility and revocation               |
+| DEV-10  | Partial                     | Restore trusted tooling access; isolated approved alternatives only            |
+| DEV-11  | Partial                     | P0 genuine buyer origin and independent eight-profile custody join             |
+| DEV-12  | Not audited                 | Native PG17 migration, rollback, restore and replay drills                     |
+| DEV-13  | Not audited                 | Separate protected staging/production entry; prepare infrastructure source now |
+| DEV-14  | Partial                     | Reusable engine onboarding, private entitlement and rollback                   |
+| DEV-15  | Partial                     | Pulse and Payments native/legal/replay gaps; historical 38 pass/5 blocked      |
+
+DEV-00–06 acceptance is scoped, not blanket acceptance of ZuriBeans. DEV-07–11 and DEV-14–15 remain partial; DEV-12/13 remain unaudited. No protected or production acceptance is established.
+
+### P0 connected transaction and parallel backlog
+
+1. Shared/CP/IAM/Infrastructure: reconcile accepted contracts and exact pins; Infrastructure #69 identity prerequisite and #72 operational qualification prepared in parallel. CP #510 packaging and IAM #151 merged development scope/#152 consumer candidate are register observations, not blanket runtime acceptance.
+2. ZuriBeans/CMS/Shared: complete public, buyer, supplier and staff routes, BXS, CMS publication/withdrawal, confidential BFF and accessible error states; reuse native authority patterns.
+3. Trade/ERP: finish RFQ/quotation, governed cart and server valuation, non-draft Medusa order, seller/buyer commitments and atomic PostgreSQL outbox. Trade #189 observed at 1c10376ca2c3ffb4106b31f64859bdeaa7d22d99; prove original event through RabbitMQ, native ERP and independent trace/readback, with refusal, replay and teardown. Do not count HTTP-only evidence as native buyer origin.
+4. Trade/IAM/CP/ZuriBeans: Shared #471 proposed purchase-approval binding and Trade #242 approval revision checks are not completed approval. Establish authoritative operation/resource/version, amount/currency/threshold and current CP decision; bind IAM proof to issuer, subject, session, Principal, Tenant, LegalEntity, operation and transaction context. Prove atomic redemption/outcome or a governed failure-safe protocol; invalidate changed transactions. Keep high-value approval distinct from order placement unless policy requires it.
+5. ERP/Trade/Payments/Subscriptions: implement procurement, inventory/title, invoicing, native posting, refunds, credit, settlement reconciliation and billing in disposable real engines. Sandbox provider effects remain explicitly non-live.
+6. TMS/Trade Docs/Regulations/Thamani: implement lane models, transport workflows, documentary lifecycle, customs holds, partial/damaged shipments and effective-dated rules; external approvals remain release-only.
+7. Pulse: implement provenance-backed intelligence and reporting without commercial authority. Infrastructure and persistent owners implement observability, migrations, backup/restore, failure injection and operational runbooks concurrently.
+
+Every owner delivers small independently usable PRs; at 72 hours from creation triage scope, blocker, next action and accountable owner; split or supersede oversized work without losing evidence. Merge correct secure increments after applicable CI/reviews, not after entire workstream completion. No blanket CI waiver. If baobab-dev access is denied (HTTP 403), use an independently verified, policy-permitted repo-native baseline with pinned provenance and compatibility checks; do not bypass access restrictions or reuse expired risk acceptance (26 November 00:00 UTC). DEV-10 remains unqualified until its own evidence is complete. Any controlled infrastructure exception requires applicable governing approval and recorded equivalent checks.
+
+### Gate execution split
+
+| Gate | Develop now                                                         | Protected/live acceptance                                |
+| ---- | ------------------------------------------------------------------- | -------------------------------------------------------- |
+| G00  | Programme, contracts, evidence register                             | Release decision custody                                 |
+| G01  | Organisation-first workflow and synthetic actor fixtures            | Verified real legal actors and mandates                  |
+| G02  | Canonical contracts, version locks and compatibility                | Exact deployed binding and readiness                     |
+| G03  | Native IAM/CP enforcement and negative tests                        | Protected credentials, physical assurance and activation |
+| G04  | All estate routes, CMS integration, accessibility and browser tests | Protected deployment and live publication approval       |
+| G05  | Buyer/supplier applications and review lifecycle                    | Actual KYB and lawful custody                            |
+| G06  | Product/lot/assortment/pricing rules                                | Actual market eligibility and source provenance          |
+| G07  | Native RFQ/quote/order/procurement and approvals                    | Real commercial mandates and applicable assurance        |
+| G08  | Native inventory/title/posting, rollback and reconciliation         | Real opening balances and accounting approval            |
+| G09  | Lane, TMS, documents and rules workflows                            | Carrier/customs/official authority qualification         |
+| G10  | Native finance and sandbox payment/billing                          | Merchant/bank/PSP and statutory approval                 |
+| G11  | Connected synthetic journeys and independent receipts               | Protected exact-release integration evidence             |
+| G12  | Tooling, security mechanisms, migration and recovery drills         | Protected operational/security acceptance                |
+| G13  | Release manifest, flags, runbooks and rehearsal                     | Explicit GO and CP activation                            |
+
+All fourteen gates and the original thirty-gate crosswalk remain intact. Existing companion registers and matrices remain evidence and release criteria, not universal source-development prerequisites. Update their observations only with actual evidence. No release status is upgraded by this revision.
 
 ## 1. Decision and commercial purpose
 
@@ -99,7 +180,7 @@ Positive and negative proof for: market-isolated public articles and private cat
 
 Accepted Shared ADR-041 requires research against proven alternatives, lawful source/licence handling, re-engineering fit for Africa, maintainable comments for _nontrivial invariants_, narrow tested changes, threat models, idiomatic secure code and reproducible provenance. ADR-040 owns Shared Experience packages; pin exact published version/integrity before consumer CI. Match baobab-dev Foundation versions without unsafe blanket bumps: Node 24+ under approved app baseline, PostgreSQL 17 where qualified with explicit PG16 migration plan and retained rollback, native ERP Java/runtime evidence; no manual deletion of old database volumes. Codespaces package/GHCR authentication proof is separate from production workload credentials.
 
-Each PR must declare: gates, accepted ADR/contract versions, exact source SHA, test and browser/native receipts, negative cases, external provider/legal approval where applicable, isolation and privacy impact, migration and rollback, current blocker and independent approver. A passed unit check never means Gate D/E.
+Each PR must declare applicable gates and acceptance boundary, accepted ADR/contract versions, exact source SHA, scoped test and browser/native receipts, negative cases, isolation and privacy impact, migration and rollback, current blocker and required reviewer. External provider/legal approval is required for the affected protected/live acceptance, not inactive source implementation. Record deferred evidence with owner, dependency, next action and activation hold. A passed unit check never means Gate D/E.
 
 Protected AWS staging requires independently provided account, trusted deploy roles, remote state, service endpoints, KMS, residency and recoverability. af-south-1 is default region, not all market data residency approval. No credentials or private documents in Git.
 
@@ -115,4 +196,4 @@ A **GO** requires independently verified legal seller and activity permission, a
 
 Major: legal/market/identity authority, commercial model, release policy, capability contract or active-state semantics. Minor: scoped approved programme/gate/product addition without changing invariants. Patch: dated evidence and task updates. Shared semantic changes land with owning Shared/domain ADR first. Every actual release decision has immutable evidence, current source pins, approvers, expiry/requalification and public-safe audit references.
 
-**DONE** means the specifically named release and market/corridor runs with real authorised actors, provider trust and legal evidence, correctly bounded identity/context/entitlement, real financially reconciled outcomes, protected staging and recovery, independently approved sign-offs, CP-approved production activation and monitored operations. This programme document does not assert those facts already exist.
+**Release DONE** means the specifically named release and market/corridor runs with real authorised actors, provider trust and legal evidence, correctly bounded identity/context/entitlement, real financially reconciled outcomes, protected staging and recovery, independently approved sign-offs, CP-approved production activation and monitored operations. This programme document does not assert those facts already exist.
