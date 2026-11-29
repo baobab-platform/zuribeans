@@ -17,16 +17,16 @@ This major revision changes programme sequencing and acceptance policy, not cano
 
 ### Acceptance boundaries
 
-| Boundary | Minimum evidence | Does not require |
-| --- | --- | --- |
-| D1 — mergeable increment | Accepted applicable contracts, correct native implementation, targeted positive/negative tests, reproducible build, applicable security checks, migration/rollback and required reviews | Whole capability completion, protected deployment or external certification |
-| D2 — native implementation | All applicable native requirements and real persistence/transaction evidence | Live external providers |
-| D3 — connected development | Real components, disposable environment, synthetic actors/data, exact source pins, independent durable readback, refusals/replay and teardown | Production credentials or legal activation |
-| D4 — work-package acceptance | Original Shared EA cases and evidence requirements satisfied | Production GO |
-| S — protected staging | Applicable EA Gate D, protected infrastructure, provider and security qualification | Automatic production activation |
-| P — production | EA Gate E, release-specific legal/business/security/operations approval and CP activation | Unrelated future release completion |
+| Boundary                     | Minimum evidence                                                                                                                                                                                                       | Does not require                                                            |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| D1 — mergeable increment     | Accepted applicable contracts, scoped implementation, targeted positive and negative validation, reproducible build, applicable security checks and required reviews, and migration/rollback evidence where applicable | Whole capability completion, protected deployment or external certification |
+| D2 — native implementation   | Work-package-level completion of all applicable native requirements and proof of real persistence and transaction behaviour                                                                                            | Live external providers                                                     |
+| D3 — connected development   | Real components, disposable environment, synthetic actors/data, exact source pins, independent durable readback, refusals/replay and teardown                                                                          | Production credentials or legal activation                                  |
+| D4 — work-package acceptance | Original Shared EA cases and evidence requirements satisfied                                                                                                                                                           | Production GO                                                               |
+| S — protected staging        | Applicable EA Gate D, protected infrastructure, provider and security qualification                                                                                                                                    | Automatic production activation                                             |
+| P — production               | EA Gate E, release-specific legal/business/security/operations approval and CP activation                                                                                                                              | Unrelated future release completion                                         |
 
-D1–D4 are local reporting labels, not new Shared gates. A missing dependency blocks only the affected proof or execution, not unrelated source work. Implement adapters against accepted contracts; proposed contracts may be explored in isolated tests but cannot become canonical or active until accepted. No dummy success, fake grants, bypass switches or parallel authority. Test doubles are labelled and cannot establish native or connected acceptance.
+D1–D4 are local reporting labels, not new Shared gates. A safe, independently useful increment may satisfy D1 before D2 or D3 is complete. A missing dependency blocks only the affected proof or execution, not unrelated source work. Implement adapters against accepted contracts; proposed contracts may be explored in isolated tests but cannot become canonical or active until accepted. No dummy success, fake grants, bypass switches or parallel authority. Test doubles are labelled and cannot establish native or connected acceptance.
 
 ### Minimum development security
 
@@ -38,24 +38,24 @@ Defer environment-specific security acceptance only: protected IAM/workload cred
 
 Source: [Shared #472](https://github.com/baobab-platform/shared/pull/472), reviewed head `afac560d6c63fd7d47b557a2134d4dc1e76a6415f`, merged 29 November at `21bb6787b4f01e2553cda7d0c2ec49a7848dff15`; [immutable register](https://github.com/baobab-platform/shared/blob/21bb6787b4f01e2553cda7d0c2ec49a7848dff15/docs/architecture/ea-dev-implementation-register.md). Observed 28 November; historical runtime dates remain unchanged and observations older than seven days are stale. Source reconciliation is not fresh runtime evidence.
 
-| Package | Register assessment | ZuriBeans delivery action |
-| --- | --- | --- |
-| DEV-00 | Accepted source | Maintain decision and evidence precedence |
-| DEV-01 | Accepted scoped development | Reuse disposable integration lifecycle |
-| DEV-02 | Accepted scoped development | CP-owned synthetic Organisation/tenant/mandate fixtures |
-| DEV-03 | Accepted scoped development | Real issuer and current CP authority; refresh compatible pins |
-| DEV-04 | Accepted scoped development | Reuse seven-case INT-03C patterns without claiming new passes |
-| DEV-05 | Accepted scoped development | Reuse Nabhold CMS/BFF patterns; 14 historical cases passed |
-| DEV-06 | Accepted scoped development | Reuse headless client pattern; 18 historical cases passed |
-| DEV-07 | Partial | P0 RFQ, quotation, native buyer commitment, approval and ERP/documentary joins |
-| DEV-08 | Partial | TMS/Thamani transport, holds, documents and provider-bound authority |
-| DEV-09 | Partial | ERP, Payments, Kill Bill, CP INTERNAL eligibility and revocation |
-| DEV-10 | Partial | Restore trusted tooling access; isolated approved alternatives only |
-| DEV-11 | Partial | P0 genuine buyer origin and independent eight-profile custody join |
-| DEV-12 | Not audited | Native PG17 migration, rollback, restore and replay drills |
-| DEV-13 | Not audited | Separate protected staging/production entry; prepare infrastructure source now |
-| DEV-14 | Partial | Reusable engine onboarding, private entitlement and rollback |
-| DEV-15 | Partial | Pulse and Payments native/legal/replay gaps; historical 38 pass/5 blocked |
+| Package | Register assessment         | ZuriBeans delivery action                                                      |
+| ------- | --------------------------- | ------------------------------------------------------------------------------ |
+| DEV-00  | Accepted source             | Maintain decision and evidence precedence                                      |
+| DEV-01  | Accepted scoped development | Reuse disposable integration lifecycle                                         |
+| DEV-02  | Accepted scoped development | CP-owned synthetic Organisation/tenant/mandate fixtures                        |
+| DEV-03  | Accepted scoped development | Real issuer and current CP authority; refresh compatible pins                  |
+| DEV-04  | Accepted scoped development | Reuse seven-case INT-03C patterns without claiming new passes                  |
+| DEV-05  | Accepted scoped development | Reuse Nabhold CMS/BFF patterns; 14 historical cases passed                     |
+| DEV-06  | Accepted scoped development | Reuse headless client pattern; 18 historical cases passed                      |
+| DEV-07  | Partial                     | P0 RFQ, quotation, native buyer commitment, approval and ERP/documentary joins |
+| DEV-08  | Partial                     | TMS/Thamani transport, holds, documents and provider-bound authority           |
+| DEV-09  | Partial                     | ERP, Payments, Kill Bill, CP INTERNAL eligibility and revocation               |
+| DEV-10  | Partial                     | Restore trusted tooling access; isolated approved alternatives only            |
+| DEV-11  | Partial                     | P0 genuine buyer origin and independent eight-profile custody join             |
+| DEV-12  | Not audited                 | Native PG17 migration, rollback, restore and replay drills                     |
+| DEV-13  | Not audited                 | Separate protected staging/production entry; prepare infrastructure source now |
+| DEV-14  | Partial                     | Reusable engine onboarding, private entitlement and rollback                   |
+| DEV-15  | Partial                     | Pulse and Payments native/legal/replay gaps; historical 38 pass/5 blocked      |
 
 DEV-00–06 acceptance is scoped, not blanket acceptance of ZuriBeans. DEV-07–11 and DEV-14–15 remain partial; DEV-12/13 remain unaudited. No protected or production acceptance is established.
 
@@ -73,22 +73,22 @@ Every owner delivers small independently usable PRs; at 72 hours from creation t
 
 ### Gate execution split
 
-| Gate | Develop now | Protected/live acceptance |
-| --- | --- | --- |
-| G00 | Programme, contracts, evidence register | Release decision custody |
-| G01 | Organisation-first workflow and synthetic actor fixtures | Verified real legal actors and mandates |
-| G02 | Canonical contracts, version locks and compatibility | Exact deployed binding and readiness |
-| G03 | Native IAM/CP enforcement and negative tests | Protected credentials, physical assurance and activation |
-| G04 | All estate routes, CMS integration, accessibility and browser tests | Protected deployment and live publication approval |
-| G05 | Buyer/supplier applications and review lifecycle | Actual KYB and lawful custody |
-| G06 | Product/lot/assortment/pricing rules | Actual market eligibility and source provenance |
-| G07 | Native RFQ/quote/order/procurement and approvals | Real commercial mandates and applicable assurance |
-| G08 | Native inventory/title/posting, rollback and reconciliation | Real opening balances and accounting approval |
-| G09 | Lane, TMS, documents and rules workflows | Carrier/customs/official authority qualification |
-| G10 | Native finance and sandbox payment/billing | Merchant/bank/PSP and statutory approval |
-| G11 | Connected synthetic journeys and independent receipts | Protected exact-release integration evidence |
-| G12 | Tooling, security mechanisms, migration and recovery drills | Protected operational/security acceptance |
-| G13 | Release manifest, flags, runbooks and rehearsal | Explicit GO and CP activation |
+| Gate | Develop now                                                         | Protected/live acceptance                                |
+| ---- | ------------------------------------------------------------------- | -------------------------------------------------------- |
+| G00  | Programme, contracts, evidence register                             | Release decision custody                                 |
+| G01  | Organisation-first workflow and synthetic actor fixtures            | Verified real legal actors and mandates                  |
+| G02  | Canonical contracts, version locks and compatibility                | Exact deployed binding and readiness                     |
+| G03  | Native IAM/CP enforcement and negative tests                        | Protected credentials, physical assurance and activation |
+| G04  | All estate routes, CMS integration, accessibility and browser tests | Protected deployment and live publication approval       |
+| G05  | Buyer/supplier applications and review lifecycle                    | Actual KYB and lawful custody                            |
+| G06  | Product/lot/assortment/pricing rules                                | Actual market eligibility and source provenance          |
+| G07  | Native RFQ/quote/order/procurement and approvals                    | Real commercial mandates and applicable assurance        |
+| G08  | Native inventory/title/posting, rollback and reconciliation         | Real opening balances and accounting approval            |
+| G09  | Lane, TMS, documents and rules workflows                            | Carrier/customs/official authority qualification         |
+| G10  | Native finance and sandbox payment/billing                          | Merchant/bank/PSP and statutory approval                 |
+| G11  | Connected synthetic journeys and independent receipts               | Protected exact-release integration evidence             |
+| G12  | Tooling, security mechanisms, migration and recovery drills         | Protected operational/security acceptance                |
+| G13  | Release manifest, flags, runbooks and rehearsal                     | Explicit GO and CP activation                            |
 
 All fourteen gates and the original thirty-gate crosswalk remain intact. Existing companion registers and matrices remain evidence and release criteria, not universal source-development prerequisites. Update their observations only with actual evidence. No release status is upgraded by this revision.
 
