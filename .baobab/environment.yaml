@@ -7,8 +7,8 @@ application:
   entity_id: "ZURIBEANS"
 environment:
   provider: "baobab-dev"
-  profile: "full"
-  minimum_version: "1.4.4"
+  profile: "frontend"
+  minimum_version: "1.4.4-frontend"
   contract_minimum_version: "1.0"
 compatibility_policy:
   strict_runtime_versions: true
@@ -28,5 +28,5 @@ validation:
     - { name: "docker", reason: "Not required for ordinary Codespaces development." }
   pending_capabilities: []
 notes:
-  - "Codespaces and local Dev Containers use the verified ghcr.io/baobab-platform/baobab-dev:1.4.4 base image; Node 24.21.0 is supplied by the devcontainer feature."
+  - "Codespaces and local Dev Containers use the verified ghcr.io/baobab-platform/baobab-dev:1.4.4-frontend pinned to its qualified multiarch digest; Node 24.21.0 is supplied by the devcontainer feature."
   - "Browser-dependent CI uses the separately published frontend-e2e profile."
