@@ -1,9 +1,22 @@
 # ZuriBeans Go-Live v3.0 — critical-path current-head audit
 
-**Audit timestamp:** 2026-11-30 16:50 SAST  
+**Audit timestamp:** 2026-11-30 17:05 SAST  
 **Authority:** ZB-GOLIVE-MP-001 v3.0 implementation directive; v2.0 remains the accepted programme baseline pending formal v3.0 approval.  
 **Scope:** Current-head companion PRs that materially affect the first coordinated delivery cycle. This is a bounded critical-path audit, not a claim that every open PR in every Baobab repository has been reviewed.  
 **Acceptance rule:** D1 source merge, D2 native implementation, D3 connected development, D4 work-package acceptance and protected release acceptance remain separate. Passing component or CI workflows does not promote a capability automatically.
+
+## ZuriBeans supplier-ops attribution hardening — PR #185
+
+The source audit found that the existing interim `/ops/suppliers` actions copied a browser-supplied `actor` form field into lifecycle, capability/certification verification, document-reference and ERP projection audit records. This was inconsistent with ADR-0011/0012's explicit statement that the shared `SUPPLIER_ADMIN_API_KEY` is not a staff identity.
+
+New draft PR [#185](https://github.com/baobab-platform/zuribeans/pull/185) makes the audit marker server-owned:
+- All supplier-ops writes now use `staff:ops`; no server action reads `actor` from form data.
+- Visible and hidden actor fields are removed from the UI.
+- The detail page explains that the marker is shared and non-personal.
+- `docs/security/ops-staff-attribution.md` defines the boundary and the required IAM/CP successor.
+- A unit regression test asserts that a submitted `alice-admin` value is ignored and the repository receives `staff:ops`.
+
+The first PR head failed Prettier on the detail page; the follow-up commit corrected the disclosure and JSX indentation. Current head is `36eb0aff93f2ac4c2100274f099ec41871b56dad`; CI, Foundation, Security, Codespaces and Store compatibility runs were queued at the last check. Do not merge until final-head checks pass and independent review confirms the interim scope. This increment does not create per-person identity, assurance, entitlements or general staff authority.
 
 ## Existing ZuriBeans experience estate — reuse before extending
 
@@ -23,7 +36,7 @@ The current ZuriBeans main branch already contains substantial public, buyer, su
 | ZuriBeans programme baseline | PR #174 merged as `15b622157909c6c106a57619f323aa6baab36e41` | Adopt v3.0 as the implementation directive; programme approval remains governed separately |
 | ZuriBeans P0-A/B consumer | PR #176, head `4566245b8c1fd9b906b31f4cf6e231e98d2081a2` | Retain existing PR; fix exact-head formatting gate before merge |
 | ZuriBeans evidence register | PR #183, this open audit/documentation increment | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
-| ZuriBeans supplier-ops attribution | PR #185, head `91c951ae0d5feb7f3d222c6d90874d825551a165` | Review existing staff UI and remove browser-supplied actor attribution; draft pending exact-head CI |
+| ZuriBeans supplier-ops attribution | PR #185, head `36eb0aff93f2ac4c2100274f099ec41871b56dad` | Browser actor removed; server-owned `staff:ops` marker and action-level regression test; final-head CI queued |
 | Trade DEV-07/11 vertical | PR #189, head `13a7c9e2929d4c7a9a1e5efa416ae5b1e81ec7f7` | Retain as the cohesive integration owner; repair RFQ/quotation CI failure and close genuine buyer-origin acceptance before merge |
 | Infrastructure DEV-11 | PR #72, head `806204116bb78c02e95bd837dbcb0111db2f56aa` | Reuse its successful exact-head qualification; genuine buyer runtime remains held |
 | IAM governed workload | PR #190, head `39ae4e4cea7aa3a8d761a93a425ad3e486db83a3` | Repair Go formatting and Go vet/test failures; do not infer connected People issuance from source tests |
