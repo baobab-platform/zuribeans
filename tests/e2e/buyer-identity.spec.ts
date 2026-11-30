@@ -60,29 +60,36 @@ test("buyer workspace browser form sends only a selection hint and CSRF token", 
     )
     submitted.body = new URLSearchParams(request.postData() ?? "")
     await route.fulfill({
-      status: 303,
+      status: 200,
       headers: {
-        location: "/buyer/workspace?status=selected",
+        "content-type": "text/html; charset=utf-8",
         "set-cookie":
           "zb_buyer_workspace_selection=%7B%22organisationId%22%3A%22" +
           organisationId +
           "%22%2C%22countryCode%22%3A%22UG%22%7D; Path=/; Max-Age=60; Secure; HttpOnly; SameSite=Strict",
       },
+      body:
+        '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=/buyer/workspace?status=selected"></head>' +
+        "<body>Resolving buyer context</body></html>",
     })
   })
 
   await page.route("**/api/iam/login", (route) =>
     route.fulfill({
-      status: 303,
-      headers: { location: "https://iam.example.test/authorize?client_id=synthetic" },
+      status: 200,
+      headers: { "content-type": "text/html; charset=utf-8" },
+      body:
+        '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=https://iam.example.test/authorize?client_id=synthetic"></head>' +
+        "<body>Redirecting to Baobab Identity</body></html>",
     }),
   )
   await page.route("https://iam.example.test/**", (route) =>
     route.fulfill({
-      status: 302,
-      headers: {
-        location: "http://127.0.0.1:3000/api/iam/callback?code=synthetic&state=synthetic",
-      },
+      status: 200,
+      headers: { "content-type": "text/html; charset=utf-8" },
+      body:
+        '<!doctype html><html><head><meta http-equiv="refresh" content="0;url=http://127.0.0.1:3000/api/iam/callback?code=synthetic&amp;state=synthetic"></head>' +
+        "<body>Returning from Baobab Identity</body></html>",
     }),
   )
   await page.route("**/api/iam/callback**", (route) =>
