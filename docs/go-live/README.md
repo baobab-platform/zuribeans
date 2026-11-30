@@ -1,7 +1,7 @@
 # ZuriBeans go-live governance
 
 **Accepted baseline:** ZB-GOLIVE-MP-001 v2.0 remains the accepted programme baseline until the v3.0 proposal is formally approved.
-**Current implementation target:** [ZB-GOLIVE-MP-001 v3.0](ZB-GOLIVE-MP-001.md), proposed 2026-11-29. This revision is the development-first delivery target for this implementation branch; merging code or this document does not itself approve the programme, alter Shared authority, pass an EA gate, or authorise a release.
+**Current implementation target:** [ZB-GOLIVE-MP-001 v3.0](ZB-GOLIVE-MP-001.md), proposed 2026-11-29. The proposal document was merged through [PR #174](https://github.com/baobab-platform/zuribeans/pull/174) at merge commit `15b622157909c6c106a57619f323aa6baab36e41`; that merge did not approve v3.0. v3.0 remains Proposed and v2.0 remains the accepted programme baseline until the authorised governance process formally approves v3.0. Merging implementation code or this document does not alter Shared authority, pass an EA gate, or authorise a release.
 
 The v3.0 masterplan is subordinate to accepted Shared EA v2.3, accepted Shared ADRs/contracts, the retained EA v2.2 L4 scenario ID matrix, and decisions of the canonical domain owners. Its D1–D4 labels are local development evidence boundaries, not replacements for Shared EA Gates A–E.
 

@@ -44,29 +44,11 @@ records and context.
 
 ## Buyer identity and consequential operations
 
-The Medusa customer session described in ADR 0005 remains a commerce/customer session. The
-customer JWT is stored server-side in an httpOnly, secure, SameSite=lax cookie and is never
-exposed to client-side JavaScript. It can support the legacy customer-facing catalogue/account
-experience, but it is not platform identity evidence and does not prove a canonical Principal,
-Tenant, buyer Organisation, membership, seller mandate or purchasing authority.
+The accepted [ADR 0005](adr/0005-buyer-session-storage.md) Medusa customer session remains available for the legacy customer-facing catalogue, cart and account flows that use it. Its JWT is held in a secure, httpOnly, SameSite=lax cookie and is not exposed to client-side JavaScript. It proves a Medusa customer session only; it does not establish a canonical Principal, Tenant, buyer Organisation, membership, seller mandate or purchasing authority. This does not impose IAM authentication on anonymous public pages or every legacy customer operation.
 
-ADR 0015 defines a separate standards-based confidential IAM BFF. Its login/callback/session
-flow holds tokens server-side, validates issuer/audience/nonce and introspection, and returns
-only a minimal session summary to the browser. The BFF does not create identity or resolve
-Control Plane context. CP and Trade remain authoritative for Principal/context and buyer
-membership/operation authority respectively. The BFF's buyer-commit adapter
-(src/lib/iam/buyer/commit.ts) forwards a bounded cart/organisation/market selection and
-idempotency key to Trade; it does not accept browser-calculated tax, freight, total, seller
-mandate or canonical event facts. Trade must independently re-resolve and enforce every
-consequential fact at native execution time.
+[ADR 0015](adr/0015-iam-confidential-bff.md) is **Proposed**, not an accepted platform-wide identity contract. It describes an estate-local confidential IAM BFF candidate whose login/callback/session flow holds tokens server-side, checks issuer/nonce and current introspection, and returns only a minimal session summary. The BFF creates no identity, does not resolve CP context and does not grant buyer authority. The buyer identity workspace added as a separate consumer path is an implementation candidate under that Proposed ADR; it does not replace the legacy Medusa login/account journey or establish connected IAM acceptance. CP and Trade remain authoritative for canonical Principal/context and buyer membership/operation authority respectively.
 
-A successful sign-in is not KYB, buyer approval, supplier qualification, seller authority,
-credit approval or permission to trade. No operation may proceed on a Medusa token alone.
-Current IAM session, workload credential, audience/scope, CP grant/binding, server-derived
-context, legal actor and any required transaction-bound approval must be revalidated at the
-consequential execution point. Missing, stale, revoked or unavailable authority fails closed.
-The buyer-commit source path is not by itself proof of an accepted connected Trade operation,
-native persistence, atomic approval redemption or production capability.
+A successful sign-in is not KYB, buyer approval, supplier qualification, seller authority, credit approval or permission to trade. A platform-protected B2B operation requiring buyer identity or authority must not proceed on a Medusa customer token alone. It must revalidate current IAM human and workload evidence, audience/scope, CP grant/binding, server-derived context, legal actor and any transaction-bound approval at the consequential execution point. Missing, stale, revoked or unavailable authority fails closed. The buyer-commit route remains unavailable pending a canonical accepted Trade operation contract; source adapters, local flags or an HTTP response cannot prove connected Trade acceptance, native persistence, atomic approval redemption or production capability.
 
 ## Supplier registration
 
@@ -77,10 +59,14 @@ declarations and optional certifications. Declared capabilities are applicant as
 verified supplier or product eligibility.
 
 The supplier application database is ZuriBeans-owned state in PostgreSQL via Drizzle and
-SUPPLIER_DB_URL; it is never shared with or a copy of any Baobab engine database. It is not
-authoritative for canonical Organisation, legal actor, supplier qualification, ERP Business
-Partner, product eligibility or commercial entitlement. Staff review and owner-system linkage
-must use the applicable canonical owner contracts; no local status can grant trading authority.
+SUPPLIER_DB_URL; it is never shared with or a copy of any Baobab engine database. Under accepted
+[ADR 0006](adr/0006-supplier-registration-data-ownership.md), ZuriBeans owns the supplier
+application and its application/review qualification lifecycle for this estate. That local
+lifecycle is authoritative for the ZuriBeans application record only. It does not create a
+canonical Organisation or LegalEntity, CP market participation or entitlement, Trade seller
+mandate, ERP Business Partner, inventory/title, product eligibility or regulatory permission.
+A local supplier status alone cannot authorise a Trade operation or external regulated activity.
+Staff review and owner-system linkage must use the applicable canonical owner contracts.
 
 Supplier-facing legacy sign-in may reuse the Medusa customer session for continuity, but that
 session proves only the associated commerce customer. The join to a supplier application is
