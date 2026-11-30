@@ -65,14 +65,14 @@ Shared trade/v2 defines internal seller authority, buyer execution context and d
 
 The current Trade source was inspected and pinned at `baobab-platform/baobab-trade@ad4655f56bf6e54e073137003789e765b1a8fca9`:
 
-| Trade source | Blob SHA | Verified responsibility |
-|---|---|---|
-| `src/api/store/b2b/buyer-context/route.ts` | `be36465c27a81002becf5859829084e928e48a19` | Accepts the BFF workload bearer and human subject token in the request body; invokes the native buyer-context resolver; returns a context only on ALLOW and a closed decision otherwise |
-| `src/baobab/auth/buyer-access-token.ts` | `e9352d83d578e1f11682d1b638c251d72cc92b49` | Verifies human JWS signature/issuer/Trade audience, `trade:buy`, `actor_type=human` and an allowlisted `azp`; separately verifies workload JWS, issuer/audience, `trade:buyer-handoff`, `actor_type=workload` and allowlisted `client_id` |
-| `src/baobab/b2b/buyer-authority.ts` | `2b93cad4c33efb72260191072c4bb609eb73a812` | Calls both verifiers and explicitly requires human `authorisedParty === caller.clientId` and the same issuer before CP principal/context resolution |
-| `tests/b2b-buyer-context-route.test.ts` | `3e4037cb38345090fb4038071ff680faab4bd8ff` | Source-level route request/refusal boundary tests |
-| `tests/buyer-access-token.test.ts` | `35f81a89c56f8bee8fecdffdb17a13e514a401b9` | Source-level human/workload token verification tests |
-| `tests/buyer-authority.test.ts` | `e06a58545975771378e4f4683e3aeafb7f79a6e1` | Source-level identity/CP authority composition tests |
+| Trade source                               | Blob SHA                                   | Verified responsibility                                                                                                                                                                                                                   |
+| ------------------------------------------ | ------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/api/store/b2b/buyer-context/route.ts` | `be36465c27a81002becf5859829084e928e48a19` | Accepts the BFF workload bearer and human subject token in the request body; invokes the native buyer-context resolver; returns a context only on ALLOW and a closed decision otherwise                                                   |
+| `src/baobab/auth/buyer-access-token.ts`    | `e9352d83d578e1f11682d1b638c251d72cc92b49` | Verifies human JWS signature/issuer/Trade audience, `trade:buy`, `actor_type=human` and an allowlisted `azp`; separately verifies workload JWS, issuer/audience, `trade:buyer-handoff`, `actor_type=workload` and allowlisted `client_id` |
+| `src/baobab/b2b/buyer-authority.ts`        | `2b93cad4c33efb72260191072c4bb609eb73a812` | Calls both verifiers and explicitly requires human `authorisedParty === caller.clientId` and the same issuer before CP principal/context resolution                                                                                       |
+| `tests/b2b-buyer-context-route.test.ts`    | `3e4037cb38345090fb4038071ff680faab4bd8ff` | Source-level route request/refusal boundary tests                                                                                                                                                                                         |
+| `tests/buyer-access-token.test.ts`         | `35f81a89c56f8bee8fecdffdb17a13e514a401b9` | Source-level human/workload token verification tests                                                                                                                                                                                      |
+| `tests/buyer-authority.test.ts`            | `e06a58545975771378e4f4683e3aeafb7f79a6e1` | Source-level identity/CP authority composition tests                                                                                                                                                                                      |
 
 This verifies that the reviewed Trade source implements the canonical signature and BFF-client binding checks; it does **not** prove that a deployed Trade image has this source, that the endpoint is enabled/configured, or that IAM/CP connectivity and current owner data work. The source route checks the compact-JWS shape and 8192-character maximum but does not explicitly mirror Shared v1.1's 16-character minimum; the ZuriBeans BFF now enforces that minimum before forwarding. Track exact schema parity with the Trade owner. D3 remains on hold until the deployed image/source SHA, issuer and authorised-party configuration, CP bindings, actual endpoint requests and independently retained evidence are verified.
 
@@ -80,12 +80,12 @@ This verifies that the reviewed Trade source implements the canonical signature 
 
 The current IAM token-profile source was inspected at `baobab-platform/baobab-iam@e1f2a3b4553282f02a3660e228bb700f8619762d`:
 
-| IAM source | Blob SHA | Verified responsibility |
-|---|---|---|
-| `config/scopes/actor-type-human.json` | `52c9e9ed90745b5cb944f13b7f19143bd2e381c1` | Maps the literal `actor_type=human` claim into access tokens |
-| `config/scopes/actor-type-workload.json` | `5b9783172671fb2dba6b744f1774d268326a2ee2` | Maps the literal `actor_type=workload` claim into access tokens |
-| `internal/provider/ory/token_profile_hook.go` | `9592775ff8c922555281b9c66f114744b29c4128` | Issues governed token-profile claims in the access-token response |
-| `internal/provider/ory/token_profile_hook_test.go` | `15e07c77a8e5f2d2d645a738c1620daabdb5c95d` | Tests token-profile claim issuance |
+| IAM source                                         | Blob SHA                                   | Verified responsibility                                           |
+| -------------------------------------------------- | ------------------------------------------ | ----------------------------------------------------------------- |
+| `config/scopes/actor-type-human.json`              | `52c9e9ed90745b5cb944f13b7f19143bd2e381c1` | Maps the literal `actor_type=human` claim into access tokens      |
+| `config/scopes/actor-type-workload.json`           | `5b9783172671fb2dba6b744f1774d268326a2ee2` | Maps the literal `actor_type=workload` claim into access tokens   |
+| `internal/provider/ory/token_profile_hook.go`      | `9592775ff8c922555281b9c66f114744b29c4128` | Issues governed token-profile claims in the access-token response |
+| `internal/provider/ory/token_profile_hook_test.go` | `15e07c77a8e5f2d2d645a738c1620daabdb5c95d` | Tests token-profile claim issuance                                |
 
 These source pins establish the issuer's configured **access-token claim** profile. They do not establish that the deployed RFC 7662 introspection response exposes `actor_type` at the top level in the exact shape the ZuriBeans BFF parser currently requires. No connected, sanitised IAM introspection response or live BFF-to-IAM test is claimed. The consumer therefore remains fail-closed: if that field is absent or differently shaped, it denies the handoff. Do not fall back to an ID token, provider-local group/role claim or unverified `ext` field. Before enabling the BFF in a connected environment, the IAM owner must confirm the RFC 7662 response contract and provide an independently reproducible test fixture/receipt for both human and workload actor types.
 
