@@ -221,7 +221,6 @@ export default async function OpsSupplierDetailPage({
         <div className="flex flex-wrap gap-3">
           <form action={opsErpReadyAction}>
             <input type="hidden" name="id" value={id} />
-            <input type="hidden" name="actor" value="ops" />
             <Button type="submit" variant="secondary">
               Mark ERP READY
             </Button>
@@ -229,7 +228,6 @@ export default async function OpsSupplierDetailPage({
           {canProject ? (
             <form action={opsErpProjectAction}>
               <input type="hidden" name="id" value={id} />
-              <input type="hidden" name="actor" value="ops" />
               <Button type="submit" disabled={!erpConfigured}>
                 Project to ERP (READY → PROJECTED)
               </Button>
