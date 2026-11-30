@@ -163,7 +163,7 @@ jobs:
         run: pnpm test:e2e:visual --update-snapshots
 
       - name: Preserve browser, visual and lab performance receipts
-        if: always()
+        if: ${{ always() && !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zuribeans-experience-browser-evidence
