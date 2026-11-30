@@ -186,6 +186,7 @@ jobs:
         with:
           name: zuribeans-experience-browser-evidence
           if-no-files-found: error
+          include-hidden-files: true
           path: |
             test-results/
             playwright-report/
@@ -193,6 +194,11 @@ jobs:
             reports/dev11-*-playwright.json
             reports/dev11-source-sha.txt
             reports/static-budget.json
+            .next/static/chunks/**/*.js
+            .next/static/chunks/**/*.css
+            .next/app-build-manifest.json
+            .next/build-manifest.json
+            .next/server/app-paths-manifest.json
 
   image:
     name: Build deployable image
