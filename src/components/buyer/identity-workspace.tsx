@@ -12,8 +12,8 @@ export async function BuyerIdentityWorkspace({ status }: { status?: string }) {
     return (
       <div className="space-y-4">
         <p className="text-sm leading-7 text-muted">
-          Sign in with Baobab Identity to resolve a buyer context. This is separate from the
-          Medusa customer session.
+          Sign in with Baobab Identity to resolve a buyer context. This is separate from the Medusa
+          customer session.
         </p>
         <a
           href="/buyer/login"
@@ -58,7 +58,7 @@ export async function BuyerIdentityWorkspace({ status }: { status?: string }) {
           <input type="hidden" name="csrfToken" value={session.csrfToken} />
           <button
             type="submit"
-            className="text-sm font-semibold text-ink underline underline-offset-4"
+            className="text-sm font-semibold text-ink underline underline underline-offset-4"
           >
             Sign out
           </button>
@@ -95,14 +95,12 @@ export async function BuyerIdentityWorkspace({ status }: { status?: string }) {
             </div>
             <div>
               <dt className="text-xs font-semibold uppercase text-muted">Context expires</dt>
-              <dd className="mt-1 text-sm">
-                {new Date(context.buyer.expiresAt).toLocaleString()}
-              </dd>
+              <dd className="mt-1 text-sm">{new Date(context.buyer.expiresAt).toLocaleString()}</dd>
             </div>
           </dl>
           <p className="mt-4 text-xs leading-6 text-muted">
-            This context is short-lived and does not grant purchase or commitment authority.
-            Trade rechecks authority at each commercial operation.
+            This context is short-lived and does not grant purchase or commitment authority. Trade
+            rechecks authority at each commercial operation.
           </p>
         </section>
       ) : null}
