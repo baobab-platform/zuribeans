@@ -8,6 +8,13 @@ import { z } from "zod"
  * never named here. No provider URL, client or credential may come from a
  * browser parameter, and disabled is the default.
  */
+export class UpstreamUnavailable extends Error {
+  constructor() {
+    super("Identity provider temporarily unavailable")
+    this.name = "UpstreamUnavailable"
+  }
+}
+
 export class AuthenticationDenied extends Error {
   constructor() {
     super("Authentication unavailable or denied")

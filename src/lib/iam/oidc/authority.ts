@@ -3,6 +3,7 @@ import { z } from "zod"
 import type { ConfidentialSession } from "../store/confidential-store"
 import {
   AuthenticationDenied,
+  UpstreamUnavailable,
   TRADE_AUDIENCE,
   TRADE_BUY_SCOPE,
   type AuthSettings,
@@ -43,6 +44,7 @@ export async function requireCurrentIamSession(
         }),
         exp: z.number().int().positive().safe(),
         client_id: z.literal(settings.clientId),
+        actor_type: z.literal("human"),
         scope: z.string().refine((v) => v.split(" ").includes(TRADE_BUY_SCOPE)),
       })
       .parse(
@@ -64,7 +66,8 @@ export async function requireCurrentIamSession(
     // Keep the actual issuer bound separate from shorter local custody.
     // Server callers may shorten a display summary; neither value is authority.
     return { expiresAt, tokenExpiresAt: token.exp * 1000 }
-  } catch {
+  } catch (error) {
+    if (error instanceof UpstreamUnavailable) throw error
     throw new AuthenticationDenied()
   }
 }
