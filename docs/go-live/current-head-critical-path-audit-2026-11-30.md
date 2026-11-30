@@ -106,8 +106,6 @@ CMS #70/#74 are stacked: #74's durable per-estate receipt implementation is base
 
 TMS #32 is a pure-domain D1 correction that reconstructs route snapshots and refuses forged/extended/stale route objects before plan revision. Its exact-head TMS domain, Foundation and secret-scanning workflows pass. It does not persist, authorise, approve, book or dispatch transport.
 
-Payments #51 adds a deterministic multi-partial-refund identity/idempotency regression. Its exact-head Foundation, secret scan, Rust CI, native PG17 and Payments D1 workflows pass. The test remains sandbox/component evidence; it does not establish durable PostgreSQL refund reservation, provider execution, settlement, webhook reconciliation or ERP posting.
-
 ### 7. Payments and Subscriptions
 
 Payments #51 adds a deterministic multi-partial-refund identity/idempotency regression. Its exact-head Foundation, secret scan, Rust CI, native PG17 and Payments D1 workflows pass. The test remains sandbox/component evidence; it does not establish durable PostgreSQL refund reservation, provider execution, settlement, webhook reconciliation or ERP posting.
