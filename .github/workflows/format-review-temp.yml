@@ -26,8 +26,16 @@ jobs:
         run: |
           printf '//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$HOME/.npmrc"
           pnpm install --frozen-lockfile
-      - name: Format reviewed documents and emit exact diff
+      - name: Format reviewed documents and emit exact file contents
         run: |
           pnpm exec prettier --write docs/architecture.md docs/go-live/development-execution-v3.md docs/go-live/register.md
-          git diff --no-ext-diff -- docs/architecture.md docs/go-live/development-execution-v3.md docs/go-live/register.md
-          git status --short
+          node - <<'NODE'
+          const { readFileSync } = require("node:fs")
+          for (const file of [
+            "docs/architecture.md",
+            "docs/go-live/development-execution-v3.md",
+            "docs/go-live/register.md",
+          ]) {
+            console.log("PRETTIER_FILE " + file + " " + readFileSync(file).toString("base64"))
+          }
+          NODE
