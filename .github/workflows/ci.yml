@@ -82,19 +82,6 @@ jobs:
         run: node scripts/verify-playwright-browsers.mjs
       - name: Check formatting
         run: pnpm format:check
-      - name: Temporary supplier-ops Prettier candidate
-        if: failure()
-        run: |
-          pnpm exec prettier --write 'src/app/ops/suppliers/[id]/page.tsx'
-          mkdir -p /tmp/supplier-ops-prettier
-          cp 'src/app/ops/suppliers/[id]/page.tsx' /tmp/supplier-ops-prettier/page.tsx
-      - name: Upload temporary supplier-ops Prettier candidate
-        if: failure()
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        with:
-          name: supplier-ops-prettier-candidate
-          path: /tmp/supplier-ops-prettier/page.tsx
-          if-no-files-found: error
       - name: DEV-07 bounded formatter source readback (read-only CI workspace)
         if: failure()
         run: |
