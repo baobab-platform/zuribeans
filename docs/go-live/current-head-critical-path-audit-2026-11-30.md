@@ -1,6 +1,6 @@
 # ZuriBeans Go-Live v3.0 — critical-path current-head audit
 
-**Audit timestamp:** 2026-11-30 17:05 SAST  
+**Audit timestamp:** 2026-11-30 17:10 SAST  
 **Authority:** ZB-GOLIVE-MP-001 v3.0 implementation directive; v2.0 remains the accepted programme baseline pending formal v3.0 approval.  
 **Scope:** Current-head companion PRs that materially affect the first coordinated delivery cycle. This is a bounded critical-path audit, not a claim that every open PR in every Baobab repository has been reviewed.  
 **Acceptance rule:** D1 source merge, D2 native implementation, D3 connected development, D4 work-package acceptance and protected release acceptance remain separate. Passing component or CI workflows does not promote a capability automatically.
@@ -36,8 +36,8 @@ The current ZuriBeans main branch already contains substantial public, buyer, su
 | ZuriBeans programme baseline | PR #174 merged as `15b622157909c6c106a57619f323aa6baab36e41` | Adopt v3.0 as the implementation directive; programme approval remains governed separately |
 | ZuriBeans P0-A/B consumer | PR #176, head `4566245b8c1fd9b906b31f4cf6e231e98d2081a2` | Retain existing PR; fix exact-head formatting gate before merge |
 | ZuriBeans evidence register | PR #183, this open audit/documentation increment | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
-| ZuriBeans supplier-ops attribution | PR #185, head `36eb0aff93f2ac4c2100274f099ec41871b56dad` | Browser actor removed; server-owned `staff:ops` marker and action-level regression test; final-head CI queued |
-| Trade DEV-07/11 vertical | PR #189, head `13a7c9e2929d4c7a9a1e5efa416ae5b1e81ec7f7` | Retain as the cohesive integration owner; repair RFQ/quotation CI failure and close genuine buyer-origin acceptance before merge |
+| ZuriBeans supplier-ops attribution | PR #185, head `9ab94a41b215e900a947594c37059a8e8665667d` | Browser actor removed; server-owned `staff:ops` marker and action-level regression test; final-head checks pending |
+| Trade DEV-07/11 vertical | PR #189, head `320e23a326001b5ad1c7affdddae1843e9caf70d` | Node 26 test-runner flag defect corrected; fresh exact-head CI/DEV-11 runs queued; genuine buyer-origin acceptance remains held |
 | Infrastructure DEV-11 | PR #72, head `806204116bb78c02e95bd837dbcb0111db2f56aa` | Reuse its successful exact-head qualification; genuine buyer runtime remains held |
 | IAM governed workload | PR #190, head `39ae4e4cea7aa3a8d761a93a425ad3e486db83a3` | Repair Go formatting and Go vet/test failures; do not infer connected People issuance from source tests |
 | CP governed provider choice | PR #479, head `35f87444999d883b4264a1f9b7b310db33b09cc4` | Reuse the proposed dev-only maker/checker model only after exact-head CP CI and independent review |
@@ -75,7 +75,7 @@ The prior measured client bundle was 803.3 KiB against the unchanged 800.0 KiB b
 
 The current PR remains the appropriate cohesive owner for the tightly coupled Medusa Order Module transaction, buyer valuation/authority, spend/order/outbox composition, confirmed RabbitMQ publisher, event identity and ERP inbox handoff. Splitting these responsibilities into unrelated mainline PRs would risk losing the transaction and provenance invariants.
 
-On exact head `13a7c9e2929d4c7a9a1e5efa416ae5b1e81ec7f7`, native Order Module transaction proof [46436959262](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959262), actual Medusa outbox → RabbitMQ → ERP PostgreSQL inbox [46436959382](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959382), Foundation [46436961672](https://github.com/baobab-platform/baobab-trade/actions/runs/46436961672), Security [46436960031](https://github.com/baobab-platform/baobab-trade/actions/runs/46436960031), Release Readiness [46436959808](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959808), and the recorded ADR conformance workflows passed. Main CI [46436959153](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959153) failed in `core-module-integration` at `DEV-07 RFQ and quotation kernel`; the dependent integration steps were skipped.
+On the prior exact head `13a7c9e2929d4c7a9a1e5efa416ae5b1e81ec7f7`, native Order Module transaction proof [46436959262](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959262), actual Medusa outbox → RabbitMQ → ERP PostgreSQL inbox [46436959382](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959382), Foundation [46436961672](https://github.com/baobab-platform/baobab-trade/actions/runs/46436961672), Security [46436960031](https://github.com/baobab-platform/baobab-trade/actions/runs/46436960031), Release Readiness [46436959808](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959808), and the recorded ADR conformance workflows passed. Main CI [46436959153](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959153) failed in `core-module-integration` at `DEV-07 RFQ and quotation kernel`. Log inspection established the root cause was the removed Node 26 flag `--experimental-transform-types`, not a commercial-kernel assertion. Existing `commercial-lifecycle.ts` uses erasable TS syntax; package script now invokes `node --test` without the removed flag at new head `320e23a326001b5ad1c7affdddae1843e9caf70d`. Fresh CI, native Order Module and DEV-11 runs are queued; do not mark this resolved until they pass.
 
 Beyond that CI defect, the PR's own acceptance statement retains material DEV-07/11 holds: genuine IAM/CP-authorised buyer checkout and non-draft order, same-XID seller/buyer/spend/outbox positive and negative proof, independent source-pinned RabbitMQ and ERP JVM consequences, full W3C trace/custody join, teardown, and owner-approved non-zero freight/duty/handling/insurance mapping. Do not merge or enable checkout until these development acceptance requirements are closed. Keep Decision 9 SHADOW and retain the synthetic-origin negative.
 
@@ -117,14 +117,15 @@ Payments #51 adds a deterministic multi-partial-refund identity/idempotency regr
 
 ## Programme sequencing decision
 
-1. Keep #176 as the current ZuriBeans buyer identity/context D1 increment; repair its formatting gate and remeasure the client bundle before merge.
-2. Keep #189 as the DEV-07 transaction vertical; repair the RFQ/quotation kernel CI failure and continue the genuine buyer-origin/ERP/trace acceptance work without inventing endpoint contracts.
-3. Keep #72 as the independent DEV-11 verifier and evidence-custody owner; run it against the actual buyer-origin transaction when the real IAM/CP/Trade prerequisites are ready.
-4. Complete the Shared #478 architecture decision before CMS/ZuriBeans implement collection listing; keep CMS #70/#74 delivery receipts separate from editorial read/list semantics.
-5. Continue independent D1 work in TMS and Payments where exact-head checks pass; do not promote their bounded evidence into release capability.
-6. Repair IAM #190 and CP #479 under their own authority and CI requirements; do not conflate People provider provisioning with buyer commercial authority.
-7. Keep R0–R3 development parallel. Reuse existing public/supplier/staff route implementations; complete #185's staff attribution hardening and plan the IAM/CP staff-identity successor separately.
-8. Keep Trade Docs #24/#25 in their documented stack; audit Regulations main before new work; requalify Pulse #63 against current IAM; repair ERP #132's genuine MatchInv/replay failures without weakening ledger integrity.
-9. Do not activate provider, market, legal-actor, payment, customs or protected infrastructure capabilities without their own governed acceptance.
+1. Keep #176 as the current ZuriBeans buyer identity/context D1 increment; repair its six-file formatting gate and remeasure the client bundle before merge.
+2. Continue #185 as a separate staff-ops attribution hardening D1 increment; verify the action-level anti-spoof regression and final-head checks.
+3. Keep #189 as the DEV-07 transaction vertical; the Node 26 test-runner flag has been corrected, so re-run the exact-head kernel and connected workflows. Continue genuine buyer-origin/ERP/trace acceptance without inventing endpoint contracts.
+4. Keep #72 as the independent DEV-11 verifier and evidence-custody owner; run it against the actual buyer-origin transaction when the real IAM/CP/Trade prerequisites are ready.
+5. Complete the Shared #478 architecture decision before CMS/ZuriBeans implement collection listing; keep CMS #70/#74 delivery receipts separate from editorial read/list semantics.
+6. Continue independent D1 work in TMS and Payments where exact-head checks pass; do not promote their bounded evidence into release capability.
+7. Repair IAM #190 and CP #479 under their own authority and CI requirements; do not conflate People provider provisioning with buyer commercial authority.
+8. Keep R0–R3 development parallel. Reuse existing public/supplier/staff route implementations; plan the IAM/CP staff-identity successor separately.
+9. Keep Trade Docs #24/#25 in their documented stack; reuse Regulations' partial mainline engine; requalify Pulse #63 against current IAM; repair ERP #132's genuine MatchInv/replay failures without weakening ledger integrity.
+10. Do not activate provider, market, legal-actor, payment, customs or protected infrastructure capabilities without their own governed acceptance.
 
 **No production GO, protected staging GO, live payment movement, legal-actor activation, or full DEV-07/DEV-11 acceptance is claimed by this audit.**
