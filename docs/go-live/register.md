@@ -54,20 +54,52 @@ Shared historical runtime dates and original receipts remain unchanged. The Shar
 
 This dated snapshot supplements the historical observations above; it does not rewrite or refresh prior Shared EA evidence. The v2.0 accepted baseline and v3.0 proposed implementation target remain unchanged.
 
-| Increment / dependency | Exact source | Current PR / CI state | D1 disposition and next action |
-|---|---|---|---|
-| Buyer identity/context slice | ZuriBeans #176, head `cfc3c9d7316c4496d56284a2f001b0895467905b`, base `47f8aa2ef07fc9b3742d860f5d5292e58729a6f7` | Five checks pass. CI run [46422439724](https://github.com/baobab-platform/zuribeans/actions/runs/46422439724) initially failed during **Install synchronized Playwright browser revisions**, before lint, tests, build or performance-budget execution. The runner's apt update returned 404 for `resolute-updates` and connection failures for the Ubuntu security mirror. The failed job was re-run; the re-run is in progress. | No application or bundle conclusion can be drawn from this run. The new static chunk inventory was not produced because the workflow stopped before build/perf. Continue with the retry; if browser installation succeeds, use the emitted chunk inventory before changing client dependencies. |
-| TMS-PLAN-01 route revision integrity | TMS #32, head `dd830a5c716d0b7c374bc4f6d8fe39453e08d0fd`, base `dca371fd36fca74f094570a0490bfbfdf9dc1387` | TMS PLAN-01 run [46427835561](https://github.com/baobab-platform/baobab-tms/actions/runs/46427835561), Foundation [46427835616](https://github.com/baobab-platform/baobab-tms/actions/runs/46427835616) and secret scanning [46427836994](https://github.com/baobab-platform/baobab-tms/actions/runs/46427836994) pass on the exact head. | Draft D1 candidate. It validates route snapshots before appending a plan revision; it does not persist, authorise, book or dispatch transport. Independent review remains required. |
-| Multiple partial Refund regression | Payments #51, head `0d51ee44b785a9919d2624d6614a9cd1ff04fb34`, base `5c3be07405ae7671b312086a308913c91f8aa0d7` | Rust CI, Payments D1, native PG17, Foundation and secret scanning were in progress at the last exact-head observation. | Draft D1 sandbox/component test. It does not establish durable Refund persistence, concurrent native refund reservation, provider execution or live money movement. |
-| Native buyer-origin transaction | Trade #189, head `59f7891bb210d24293238028e343a4eac5bbbc18`, base `5063764c4069cba85903452fcff64ec7cd0ec868` | Open and currently `dirty` / not mergeable. Trade main had advanced to `ad4655f56bf6e54e073137003789e765b1a8fca9`. Trade #242 remains draft on the #189 feature branch lineage (base `1c10376ca2c3ffb4106b31f64859bdeaa7d22d99`). | Do not merge or duplicate this work. Reconcile #189 against current main, resolve the actual review findings and preserve the missing native buyer-origin/authority/ERP evidence as explicit blockers. #242 must be reconciled after its parent lineage is stabilised. |
-| DEV-11 identity and operational qualification | Infrastructure #69 head `cd8cbd67b6d1240786a75796aec546def93d3142`; #72 head `0056e65e0be4de527ba30792f1491ba7fb456054`; both based on `a3e85794ee58266088efa846b34f58a92b996e45` | Both exact-head workflow sets were green. Infrastructure main had advanced to `c9fb6ef6eaca3de1b84677335c25675f43e946ad` (five commits beyond their base). | Keep both open and reconcile with current main before merge. Green preflight/source-routing/trace jobs do not establish the genuine non-draft buyer-origin transaction; the #72 workflow explicitly keeps that runtime held. |
-| CMS-backed ZuriBeans Insights | ZuriBeans accepted ADR-0014; Shared content/v1; CMS `src/baobab/content-resolution/payload-source.ts` at `aac8b98a74f288d760d93ccbf97ebd30e802a894` | The Shared v1 API defines only single-entry `content.entry.resolve`. CMS `CONTENT_SOURCES` currently supports `home`, `navigation`, `footer`, `site-settings` and `group-profile`; it does not expose an Insights article collection. ZuriBeans' `InsightContentProvider` requires market-filtered article listing, slug lookup, category listing and sitemap enumeration. | Hold CMS cutover. The existing contract and CMS source cannot satisfy the estate read interface. A canonical collection/list contract and corresponding CMS support must be agreed through Shared/CMS governance first; do not fake list results from per-entry reads or keep a second editorial authority. |
+### ZuriBeans buyer identity/context — PR #176
 
-### New implementation evidence links
+- Head: `b91f8cb8570ccd7e358a7495f459739ff706613b`; base: `464d25db413a4505ac0c8fe72b6c73ac4a17b89f`.
+- The apt-free Playwright browser installation from merged PR #184 is now in the branch. Chromium, Firefox and WebKit launched successfully in the previous exact-head run.
+- The latest exact-head CI run is in progress after correcting the diagnostic script formatting and removing deleted source paths from the bounded formatter readback.
+- The performance-budget step has not yet produced a new chunk inventory. Do not change client dependencies or relax the 800 KiB budget until the inventory is available.
 
-- [TMS #32 — route snapshot validation](https://github.com/baobab-platform/baobab-tms/pull/32)
-- [Payments #51 — multiple partial refund identity and replay](https://github.com/baobab-platform/baobab-payments/pull/51)
-- [ZuriBeans #176 — buyer identity/context slice](https://github.com/baobab-platform/zuribeans/pull/176)
+### New TMS implementation — PR #32
+
+- Head: `dd830a5c716d0b7c374bc4f6d8fe39453e08d0fd`.
+- TMS PLAN-01 Canonical Transport Domain, Foundation Repository Gates and secret scanning all pass on this exact head.
+- Ready for independent review. This D1 increment validates and reconstructs route snapshots before a plan revision; it does not authenticate, persist, approve, book or dispatch transport.
+
+### Payments partial-refund regression — PR #51
+
+- Head: `e87ff942db9006afd0630cd0eb68b509c755a384`.
+- Rust CI, native PG17 and Payments D1 pass; Foundation failed on pre-existing Rust dependency and runtime-image findings, not on the new regression.
+- The PR remains draft pending the separate security remediation below and a re-run against the updated main. Its scope is synthetic sandbox/component behaviour only.
+
+### Payments dependency/runtime remediation — PR #42
+
+- Head: `f8dbc312ba0dc27623da0ea41064b9b216b3bc05`.
+- Consolidates the mutually blocking RustSec and distroless runtime findings: `url` 2.5.9, compatible `form_urlencoded` 1.2.3, `tokio` 1.54.1, the existing Cargo group updates and the verified distroless digest.
+- Rust CI, native PG17, Foundation, Payments D1 and settlement workflows are running. The standalone distroless PR #41 is held as superseded until this combined change passes.
+
+### Shared content-listing architecture proposal — PR #478
+
+- Proposed ADR-SHARED-046 defines the missing context-bound `content.entry.list` contract needed by ZuriBeans Insights. It deliberately does not add a capability to the canonical catalogue or create a CP binding, IAM grant or CMS runtime.
+- Foundation and Codespaces checks pass. The Shared DEV-10 source-matrix job failed because GitHub returns 403 for the disabled `baobab-dev` repository. This is an external repository-availability blocker; no access restriction is bypassed.
+- The accepted v2.3 governance test was updated to keep Proposed ADRs outside the historical accepted-decision audit while still requiring a unique Proposed index entry. CI is re-running on the correction.
+
+### Existing P0 connected work
+
+- Trade #189 remains open and not mergeable (`dirty`) at head `59f7891bb210d24293238028e343a4eac5bbbc18`; it must be reconciled with current Trade main before further merge consideration. Trade #242 remains draft on the #189 feature-branch lineage.
+- Infrastructure #69 and #72 have green exact-head workflow sets, but both are based on `a3e85794ee58266088efa846b34f58a92b996e45` while Infrastructure main has advanced to `c9fb6ef6eaca3de1b84677335c25675f43e946ad`. Reconcile before merge. Their source/preflight checks do not qualify the genuine buyer-origin runtime, which remains held.
+
+### CMS-backed Insights dependency
+
+- Shared content/v1 currently defines only single-entry `content.entry.resolve`.
+- CMS `payload-source.ts` exposes `home`, `navigation`, `footer`, `site-settings` and `group-profile`, not an Insights collection listing.
+- ZuriBeans ADR-0014 requires market-filtered published article listing, slug resolution, visible category listing and safe sitemap enumeration. The current contract/provider cannot satisfy that interface.
+- Hold the CMS cutover until Shared accepts the collection-list contract and CMS implements its source/taxonomy schema. Do not fake collection results with guessed single-entry reads or create a second editorial authority.
+
+### Merged CI correction
+
+- ZuriBeans PR #184 merged as `464d25db413a4505ac0c8fe72b6c73ac4a17b89f`. It removed apt package mutation from the Playwright browser-install step while retaining exact browser-version checks and actual Chromium/Firefox/WebKit launch verification.
 
 ## Delivery controls
 
