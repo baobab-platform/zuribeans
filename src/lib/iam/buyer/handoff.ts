@@ -126,7 +126,7 @@ export async function resolveBuyerHandoff(
       if (error instanceof UpstreamUnavailable) throw error
       throw new BuyerContextRefused()
     }
-    // Shared identity/v1 buyer handoff v1.1 requires a 16–8192 character compact JWS subject_token.
+    // Shared identity/v1 buyer handoff v1.1 requires a 16â8192 character compact JWS subject_token.
     // This is shape/size preflight only, not signature verification. Trade is the canonical
     // verifier for both signatures/issuers/audiences/actor types and client_id === human azp.
     if (
