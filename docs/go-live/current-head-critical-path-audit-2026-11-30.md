@@ -1,6 +1,6 @@
 # ZuriBeans Go-Live v3.0 — critical-path current-head audit
 
-**Audit timestamp:** 2026-11-30 17:15 SAST  
+**Audit timestamp:** 2026-11-30 17:20 SAST  
 **Authority:** ZB-GOLIVE-MP-001 v3.0 implementation directive; v2.0 remains the accepted programme baseline pending formal v3.0 approval.  
 **Scope:** Current-head companion PRs that materially affect the first coordinated delivery cycle. This is a bounded critical-path audit, not a claim that every open PR in every Baobab repository has been reviewed.  
 **Acceptance rule:** D1 source merge, D2 native implementation, D3 connected development, D4 work-package acceptance and protected release acceptance remain separate. Passing component or CI workflows does not promote a capability automatically.
@@ -36,10 +36,10 @@ The current ZuriBeans main branch already contains substantial public, buyer, su
 | ZuriBeans programme baseline | PR #174 merged as `15b622157909c6c106a57619f323aa6baab36e41` | Adopt v3.0 as the implementation directive; programme approval remains governed separately |
 | ZuriBeans P0-A/B consumer | PR #176, head `2ba1350d7cc7d8861d6eaf8257b03ad3816c7ddf` | Prior head formatting failure is superseded by a newer owner commit; final-head CI/Security/Foundation are pending |
 | ZuriBeans evidence register | PR #183, this open audit/documentation increment | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
-| ZuriBeans supplier-ops attribution | PR #185, head `9ab94a41b215e900a947594c37059a8e8665667d` | Browser actor removed; server-owned `staff:ops` marker and action-level regression test; final-head checks pending |
+| ZuriBeans supplier-ops attribution | PR #185, head `03853283a671a6644984622502dcea912ee3fe01` | Browser actor removed; server-owned `staff:ops` marker and action-level regression test; exact-head checks queued after reopen |
 | Trade DEV-07/11 vertical | PR #189, head `320e23a326001b5ad1c7affdddae1843e9caf70d` | Node 26 test-runner flag defect corrected; fresh exact-head CI/DEV-11 runs queued; genuine buyer-origin acceptance remains held |
 | Infrastructure DEV-11 | PR #72, head `806204116bb78c02e95bd837dbcb0111db2f56aa` | Reuse its successful exact-head qualification; genuine buyer runtime remains held |
-| IAM governed workload | PR #190, head `39ae4e4cea7aa3a8d761a93a425ad3e486db83a3` | Repair Go formatting and Go vet/test failures; do not infer connected People issuance from source tests |
+| IAM governed workload | PR #190, head `1d1e8373d08f440b59d99bba26ef47d915e51745` | Go formatting and Hydra cleanup/readback test-fixture defects corrected; exact-head CI/Foundation/INT-02/Ory reruns queued |
 | CP governed provider choice | PR #479, head `35f87444999d883b4264a1f9b7b310db33b09cc4` | Reuse the proposed dev-only maker/checker model only after exact-head CP CI and independent review |
 | Shared purchase approval | PR #471, head `9a875354123b8f20ae286ed2df76e4573b2f6e6f` | Keep proposed; it is a schema/binding proposal, not an endpoint or completed atomic approval |
 | Shared session-risk evidence | PR #473, head `fd8c34fa0414e508af3531c3e1d3381702125ac9` | Keep proposed until producer, CP and consumer runtime are implemented and qualified |
@@ -87,7 +87,7 @@ However, the specific run name `DEV-11 six-source exact preflight (genuine buyer
 
 ### 4. IAM #190 — governed development People workload
 
-The exact-head CI [46144900032](https://github.com/baobab-platform/baobab-iam/actions/runs/46144900032) failed in `provider-contract` at `Enforce Go formatting across release source`. Foundation [46144900997](https://github.com/baobab-platform/baobab-iam/actions/runs/46144900997) failed in `foundation / runtime / go` at `Verify, vet and test Go modules`; the other listed Foundation runtime/security jobs passed. IAM N04–N06 INT-02, N08 operational hardening, Ory Foundation Live and secret scanning passed.
+The original exact-head CI [46144900032](https://github.com/baobab-platform/baobab-iam/actions/runs/46144900032) failed because gofmt required constant alignment and a blank line in `cmd/provision-people-dev/main.go`. Foundation [46144900997](https://github.com/baobab-platform/baobab-iam/actions/runs/46144900997) failed because the fresh-workload httptest fixture rejected the adapter's expected cleanup `PUT` and incorrectly asserted only two reads; the production adapter was correctly attempting fail-closed cleanup after issuer readback mismatch. Both are corrected on head `1d1e8373d08f440b59d99bba26ef47d915e51745`: gofmt-equivalent formatting is applied, and the test fixture now models `PUT`, verifies four reads/one create/one cleanup update, and asserts verified-disable versus issuer-UNKNOWN outcomes. Fresh CI [46447282352](https://github.com/baobab-platform/baobab-iam/actions/runs/46447282352), Foundation [46447284204](https://github.com/baobab-platform/baobab-iam/actions/runs/46447284204), INT-02 [46447283139](https://github.com/baobab-platform/baobab-iam/actions/runs/46447283139), Ory [46447282586](https://github.com/baobab-platform/baobab-iam/actions/runs/46447282586) and N08 [46447282439](https://github.com/baobab-platform/baobab-iam/actions/runs/46447282439) were queued/in progress at audit time. Secret scanning [46447284429](https://github.com/baobab-platform/baobab-iam/actions/runs/46447284429) passed.
 
 The PR is a narrowly scoped development provisioning capability and explicitly does not establish live workload issuance/revocation, employer/legal actor authority, statutory eligibility, or protected activation. Repair the Go source formatting and vet/test root cause on the current head, rerun all required workflows, and preserve the independent live issuance/readback and revocation holds.
 
