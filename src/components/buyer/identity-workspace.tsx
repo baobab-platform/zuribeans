@@ -58,7 +58,7 @@ export async function BuyerIdentityWorkspace({ status }: { status?: string }) {
           <input type="hidden" name="csrfToken" value={session.csrfToken} />
           <button
             type="submit"
-            className="text-sm font-semibold text-ink underline underline underline-offset-4"
+            className="text-sm font-semibold text-ink underline underline-offset-4"
           >
             Sign out
           </button>
