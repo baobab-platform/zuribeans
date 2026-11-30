@@ -1,6 +1,6 @@
 # ZuriBeans Go-Live v3.0 — critical-path current-head audit
 
-**Audit timestamp:** 2026-11-30 18:35 SAST  
+**Audit timestamp:** 2026-11-30 18:40 SAST  
 **Authority:** ZB-GOLIVE-MP-001 v3.0 implementation directive; v2.0 remains the accepted programme baseline pending formal v3.0 approval.  
 **Scope:** Current-head companion PRs that materially affect the first coordinated delivery cycle. This is a bounded critical-path audit, not a claim that every open PR in every Baobab repository has been reviewed.  
 **Acceptance rule:** D1 source merge, D2 native implementation, D3 connected development, D4 work-package acceptance and protected release acceptance remain separate. Passing component or CI workflows does not promote a capability automatically.
