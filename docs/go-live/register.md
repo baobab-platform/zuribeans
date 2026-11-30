@@ -1,6 +1,6 @@
 # ZuriBeans go-live execution register
 
-**Last bounded source/document reconciliation:** 2026-11-29.
+**Last bounded source/document reconciliation:** 2026-11-30.
 **Accepted programme baseline:** v2.0 (unchanged pending formal v3.0 approval).
 **Implementation target:** ZB-GOLIVE-MP-001 v3.0 (Proposed, 2026-11-29).
 **Protected staging / production activation:** NOT DEMONSTRATED by this register.
@@ -48,6 +48,26 @@ The canonical cross-owner status is the [Shared #472 evidence-reconciliation PR]
 - **DEV-11 is a P0 dependency, not merely a later P1 integration task:** [Infrastructure #69](https://github.com/baobab-platform/infrastructure/pull/69) owns the connected identity/authority prerequisite; [Infrastructure #72](https://github.com/baobab-platform/infrastructure/pull/72) owns operational qualification and independent evidence custody. Prepare both in parallel, carrying accepted identity evidence into the operational run at compatible immutable pins. The historical connected BFF [run 46092399583](https://github.com/baobab-platform/infrastructure/actions/runs/46092399583) verified six W3C/native-log HTTP observations, CSRF and missing-session denial, archive/receipt hashes and teardown. It remained HTTP-scope evidence only: genuine non-draft Medusa buyer origin and the independent eight-profile custody join remained BLOCKED. Infrastructure #69/#72 being open is not a reason to stop unrelated D1 source work; it is a blocker for this specific connected proof.
 
 Shared historical runtime dates and original receipts remain unchanged. The Shared register states observations older than seven days are stale; source reconciliation or a new local commit does not refresh those receipts. Local ZuriBeans rows above are work-planning observations and must not upgrade, downgrade or replace Shared package assessments.
+
+
+## 30 November 2026 — current source reconciliation
+
+This dated snapshot supplements the historical observations above; it does not rewrite or refresh prior Shared EA evidence. The v2.0 accepted baseline and v3.0 proposed implementation target remain unchanged.
+
+| Increment / dependency | Exact source | Current PR / CI state | D1 disposition and next action |
+|---|---|---|---|
+| Buyer identity/context slice | ZuriBeans #176, head `cfc3c9d7316c4496d56284a2f001b0895467905b`, base `47f8aa2ef07fc9b3742d860f5d5292e58729a6f7` | Five checks pass. CI run [46422439724](https://github.com/baobab-platform/zuribeans/actions/runs/46422439724) initially failed during **Install synchronized Playwright browser revisions**, before lint, tests, build or performance-budget execution. The runner's apt update returned 404 for `resolute-updates` and connection failures for the Ubuntu security mirror. The failed job was re-run; the re-run is in progress. | No application or bundle conclusion can be drawn from this run. The new static chunk inventory was not produced because the workflow stopped before build/perf. Continue with the retry; if browser installation succeeds, use the emitted chunk inventory before changing client dependencies. |
+| TMS-PLAN-01 route revision integrity | TMS #32, head `dd830a5c716d0b7c374bc4f6d8fe39453e08d0fd`, base `dca371fd36fca74f094570a0490bfbfdf9dc1387` | TMS PLAN-01 run [46427835561](https://github.com/baobab-platform/baobab-tms/actions/runs/46427835561), Foundation [46427835616](https://github.com/baobab-platform/baobab-tms/actions/runs/46427835616) and secret scanning [46427836994](https://github.com/baobab-platform/baobab-tms/actions/runs/46427836994) pass on the exact head. | Draft D1 candidate. It validates route snapshots before appending a plan revision; it does not persist, authorise, book or dispatch transport. Independent review remains required. |
+| Multiple partial Refund regression | Payments #51, head `0d51ee44b785a9919d2624d6614a9cd1ff04fb34`, base `5c3be07405ae7671b312086a308913c91f8aa0d7` | Rust CI, Payments D1, native PG17, Foundation and secret scanning were in progress at the last exact-head observation. | Draft D1 sandbox/component test. It does not establish durable Refund persistence, concurrent native refund reservation, provider execution or live money movement. |
+| Native buyer-origin transaction | Trade #189, head `59f7891bb210d24293238028e343a4eac5bbbc18`, base `5063764c4069cba85903452fcff64ec7cd0ec868` | Open and currently `dirty` / not mergeable. Trade main had advanced to `ad4655f56bf6e54e073137003789e765b1a8fca9`. Trade #242 remains draft on the #189 feature branch lineage (base `1c10376ca2c3ffb4106b31f64859bdeaa7d22d99`). | Do not merge or duplicate this work. Reconcile #189 against current main, resolve the actual review findings and preserve the missing native buyer-origin/authority/ERP evidence as explicit blockers. #242 must be reconciled after its parent lineage is stabilised. |
+| DEV-11 identity and operational qualification | Infrastructure #69 head `cd8cbd67b6d1240786a75796aec546def93d3142`; #72 head `0056e65e0be4de527ba30792f1491ba7fb456054`; both based on `a3e85794ee58266088efa846b34f58a92b996e45` | Both exact-head workflow sets were green. Infrastructure main had advanced to `c9fb6ef6eaca3de1b84677335c25675f43e946ad` (five commits beyond their base). | Keep both open and reconcile with current main before merge. Green preflight/source-routing/trace jobs do not establish the genuine non-draft buyer-origin transaction; the #72 workflow explicitly keeps that runtime held. |
+| CMS-backed ZuriBeans Insights | ZuriBeans accepted ADR-0014; Shared content/v1; CMS `src/baobab/content-resolution/payload-source.ts` at `aac8b98a74f288d760d93ccbf97ebd30e802a894` | The Shared v1 API defines only single-entry `content.entry.resolve`. CMS `CONTENT_SOURCES` currently supports `home`, `navigation`, `footer`, `site-settings` and `group-profile`; it does not expose an Insights article collection. ZuriBeans' `InsightContentProvider` requires market-filtered article listing, slug lookup, category listing and sitemap enumeration. | Hold CMS cutover. The existing contract and CMS source cannot satisfy the estate read interface. A canonical collection/list contract and corresponding CMS support must be agreed through Shared/CMS governance first; do not fake list results from per-entry reads or keep a second editorial authority. |
+
+### New implementation evidence links
+
+- [TMS #32 — route snapshot validation](https://github.com/baobab-platform/baobab-tms/pull/32)
+- [Payments #51 — multiple partial refund identity and replay](https://github.com/baobab-platform/baobab-payments/pull/51)
+- [ZuriBeans #176 — buyer identity/context slice](https://github.com/baobab-platform/zuribeans/pull/176)
 
 ## Delivery controls
 
