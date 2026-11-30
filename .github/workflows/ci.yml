@@ -89,14 +89,14 @@ jobs:
         if: failure()
         run: |
           pnpm exec prettier --write src/app/api/buyer/workspace/resolve/route.test.ts src/app/api/buyer/workspace/resolve/route.ts src/components/buyer/identity-form.tsx src/components/buyer/identity-workspace.tsx src/lib/iam/buyer/workspace-session.ts tests/e2e/buyer-identity.spec.ts
-          mkdir -p reports
-          git diff --binary > reports/prettier-corrections.patch
+          mkdir -p reports/prettier-corrected
+          cp --parents src/app/api/buyer/workspace/resolve/route.test.ts src/app/api/buyer/workspace/resolve/route.ts src/components/buyer/identity-form.tsx src/components/buyer/identity-workspace.tsx src/lib/iam/buyer/workspace-session.ts tests/e2e/buyer-identity.spec.ts reports/prettier-corrected/
       - name: Upload Prettier correction patch
         if: failure()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: zuribeans-prettier-corrections
-          path: reports/prettier-corrections.patch
+          path: reports/prettier-corrected/
           retention-days: 1
       - name: Lint
         run: pnpm lint
