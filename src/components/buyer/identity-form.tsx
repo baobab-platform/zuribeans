@@ -8,11 +8,7 @@ export function BuyerIdentityForm({
   selection: BuyerSelection | null
 }) {
   return (
-    <form
-      action="/api/buyer/workspace/resolve"
-      method="post"
-      className="grid gap-5 sm:grid-cols-2"
-    >
+    <form action="/api/buyer/workspace/resolve" method="post" className="grid gap-5 sm:grid-cols-2">
       <input type="hidden" name="csrfToken" value={csrfToken} />
       <label className="block text-sm font-semibold text-ink sm:col-span-2">
         Canonical buyer Organisation ID
