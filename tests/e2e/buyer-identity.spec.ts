@@ -6,9 +6,7 @@ import { expect, test } from "@playwright/test"
  * paths are tested by oidc.test.ts and handoff.test.ts with synthetic peers,
  * not by replacing the application routes with browser-side fixtures.
  */
-test("buyer identity entry uses real handlers and fails closed while BFF is disabled", async ({
-  page,
-}) => {
+test("buyer identity entry uses real handlers and fails closed while BFF is disabled", async ({ page }) => {
   await page.goto("/buyer/login")
   await expect(
     page.getByRole("button", { name: "Continue with Baobab Identity" }),
