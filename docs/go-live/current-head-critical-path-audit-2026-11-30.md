@@ -5,13 +5,25 @@
 **Scope:** Current-head companion PRs that materially affect the first coordinated delivery cycle. This is a bounded critical-path audit, not a claim that every open PR in every Baobab repository has been reviewed.  
 **Acceptance rule:** D1 source merge, D2 native implementation, D3 connected development, D4 work-package acceptance and protected release acceptance remain separate. Passing component or CI workflows does not promote a capability automatically.
 
+## Existing ZuriBeans experience estate — reuse before extending
+
+The current ZuriBeans main branch already contains substantial public, buyer, supplier and supplier-operations UI. This is not a greenfield frontend:
+
+- **Public estate:** the accepted information architecture and route implementation cover Home, Products and product detail, Origins & Markets, Sourcing, Become a Supplier, Trade, Quality & Traceability, Insights, About, Contact, Help, login and registration. Public pages and their SEO/market-aware projections already exist; new work should address data/contract gaps and experience quality rather than recreate the route shell.
+- **Buyer estate:** legacy `/account` remains a Medusa customer-session experience with multiple commercial sections explicitly blocked pending Trade contracts. The new `/buyer/workspace` IAM BFF path in #176 is a distinct D1 identity/context consumer. Neither Medusa customer login nor successful IAM sign-in is purchase authority.
+- **Supplier estate:** `/supplier`, `/supplier/apply` and `/supplier/resubmit` already implement the application lifecycle and status/resubmission journey. Existing supplier persistence and staff-review/ERP handoff work should be reused.
+- **Supplier staff operations:** `/ops/suppliers` and its detail/actions already provide a supplier review surface. Accepted ADR-0011/0012 explicitly describe the shared `SUPPLIER_ADMIN_API_KEY` as an interim gate, not a general staff identity. The prior server actions also accepted browser-controlled `actor` labels for audit writes; new PR #185 removes that spoofable input and records only the non-personal server-owned `staff:ops` marker. It does not create unique staff identity or wider operations authority.
+- **Insights/CMS:** `/insights` consumes a provider abstraction, but main currently selects a repository-backed `FileInsightContentProvider`. The CMS collection-list contract is missing; do not represent the file projection as a completed CMS cutover.
+- **Broader staff estate:** the current staff surface is supplier operations, not the complete procurement, inventory, logistics, finance, compliance and management consoles described in the programme. Those must be introduced as role-scoped projections of native engine authority, not a new ZuriBeans domain authority.
+
 ## Executive disposition
 
 | Area | Current source / evidence | Disposition |
 |---|---|---|
 | ZuriBeans programme baseline | PR #174 merged as `15b622157909c6c106a57619f323aa6baab36e41` | Adopt v3.0 as the implementation directive; programme approval remains governed separately |
 | ZuriBeans P0-A/B consumer | PR #176, head `4566245b8c1fd9b906b31f4cf6e231e98d2081a2` | Retain existing PR; fix exact-head formatting gate before merge |
-| ZuriBeans evidence register | PR #183, head `4b77e442c28c7b84a9fc3c00e00a0794bf289bb5` | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
+| ZuriBeans evidence register | PR #183, head `b0660da7d6b6075bd4a50fd2eb03f89274c13cfd` | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
+| ZuriBeans supplier-ops attribution | PR #185, head `91c951ae0d5feb7f3d222c6d90874d825551a165` | Review existing staff UI and remove browser-supplied actor attribution; draft pending exact-head CI |
 | Trade DEV-07/11 vertical | PR #189, head `13a7c9e2929d4c7a9a1e5efa416ae5b1e81ec7f7` | Retain as the cohesive integration owner; repair RFQ/quotation CI failure and close genuine buyer-origin acceptance before merge |
 | Infrastructure DEV-11 | PR #72, head `806204116bb78c02e95bd837dbcb0111db2f56aa` | Reuse its successful exact-head qualification; genuine buyer runtime remains held |
 | IAM governed workload | PR #190, head `39ae4e4cea7aa3a8d761a93a425ad3e486db83a3` | Repair Go formatting and Go vet/test failures; do not infer connected People issuance from source tests |
@@ -20,6 +32,10 @@
 | Shared session-risk evidence | PR #473, head `fd8c34fa0414e508af3531c3e1d3381702125ac9` | Keep proposed until producer, CP and consumer runtime are implemented and qualified |
 | Shared container evidence | PR #474, head `10e4091adacac1938d20b25642ad67fb8242f485` | Preserve strict scan and evidence semantics; no DEV-10 delegated authority or scan bypass |
 | Shared CMS content listing | PR #478, head `d82ed456defb797eb7c3f002b055a22446a022b9` | Keep as Proposed ADR-SHARED-046; do not build a ZuriBeans/CMS private substitute |
+| Trade Docs draft domain | PR #24 head `7f7c093aa03ea8615b85a45f4ea151b7efa54e76` and stacked PR #25 head `fcced87697b80a7ed9d0689893f92143695d9a11` | Reuse draft persistence/custody work; preserve stack order and no issuer/provider activation |
+| Pulse issuer veto | PR #63, head `447deea813d5f00a4e70807832407dddc4060092` | Keep held; no exact-head workflow/status receipts found, and real Hydra/CP revocation positive remains absent |
+| ERP native finance integrity | PR #132, head `41fa320b0dee2065861772b02ece62f8776dc5c3` | Keep draft/hold; exact-head ERP-A and DEV-11 fail on native MatchInv/replay cases |
+| Regulations | Open PR inventory contains dependency/security/Codespaces maintenance only; no active native rule-engine implementation PR identified | Audit current main/accepted regulatory ADRs before creating a new implementation; do not infer domain capability from CI maintenance |
 | CMS estate delivery | PRs #70/#74 and security PR #73 | Reuse the existing confirmed-outbox and durable estate-receipt work, respecting its stacked merge order; it does not solve Insights collection listing |
 | TMS | PR #32, head `dd830a5c716d0b7c374bc4f6d8fe39453e08d0fd` | Suitable scoped D1 domain increment; no persistence, authority, booking or dispatch claim |
 | Payments | PR #51, head `06ab9bd9098c7fc2211de7157053db2b189a559f` | Suitable scoped D1 regression; no durable provider refund or settlement claim |
@@ -78,6 +94,14 @@ TMS #32 is a pure-domain D1 correction that reconstructs route snapshots and ref
 
 Payments #51 adds a deterministic multi-partial-refund identity/idempotency regression. Its exact-head Foundation, secret scan, Rust CI, native PG17 and Payments D1 workflows pass. The test remains sandbox/component evidence; it does not establish durable PostgreSQL refund reservation, provider execution, settlement, webhook reconciliation or ERP posting.
 
+### 7. Trade Docs, Regulations, Pulse and ERP
+
+- **Trade Docs #24** is a PostgreSQL 17 draft-only persistence increment with opaque IDs, append-only version/artifact/relationship guards, tenant/lineage constraints and direct-SQL negative tests. Its five exact-head workflows passed. The PR explicitly does not qualify HYB-03, custody, IAM/CP issuer mandate, an issuer/provider, outbox or Customs API. It is a candidate D1 foundation subject to independent code review and migration/rollback review.
+- **Trade Docs #25** is stacked on #24, adds Shared v2 draft-domain modelling and private S3-compatible custody machinery, and its four recorded exact-head workflows passed. Its own body explicitly withholds live S3/KMS/Object Lock, malware scanner, restricted DB role, CP/IAM mandate, issued-document and protected provider qualification. Do not merge #25 to main ahead of #24 or treat fake-S3 SDK tests as provider qualification. PR #26 remains stacked on security PR #22; PR #23 is candidate-only capability intent, not an active provider.
+- **Pulse #63** proposes a resource-boundary current-issuer-status check after JWT signature verification, with fail-closed negatives. It remains an open draft/hold; no current-head workflow run or combined status receipt was returned for its head. The real Hydra observer credential, CP context, same unexpired JWT revocation test, native owner run and Payments consumer proof remain outstanding. IAM N03 companion mechanics must be rechecked against current IAM heads rather than relying on the old PR description.
+- **ERP #132** has passing Foundation, Security, action-pinning, native-finance PostgreSQL and Java21 compatibility workflows, but exact-head CI and connected DEV-11 fail. ERP-A fails S04b because native iDempiere MatchInv remains Posted='E' despite four balanced Fact_Acct rows, two costs and four derived attributions; S07 also fails because the destructive repost refusal is not demonstrated. The real Hydra/CP/RabbitMQ/iDempiere path fails on the same S04b. Do not delete committed Fact_Acct, force Posted='Y', or weaken the append-only history invariant. The accepted corrective/reversal operation boundary must be resolved before native invoice-match acceptance.
+- **Regulations** currently has no open native rule-engine implementation PR in the audited open-PR inventory; its open changes are dependency/security maintenance and Codespaces configuration. This does not prove that no usable code exists on main. Before commissioning new rule-engine work, audit current source, accepted Regulations ADRs, effective-dated rule models, Pulse/CP authority boundaries and existing corridor/product classification semantics.
+
 ## Programme sequencing decision
 
 1. Keep #176 as the current ZuriBeans buyer identity/context D1 increment; repair its formatting gate and remeasure the client bundle before merge.
@@ -86,6 +110,8 @@ Payments #51 adds a deterministic multi-partial-refund identity/idempotency regr
 4. Complete the Shared #478 architecture decision before CMS/ZuriBeans implement collection listing; keep CMS #70/#74 delivery receipts separate from editorial read/list semantics.
 5. Continue independent D1 work in TMS and Payments where exact-head checks pass; do not promote their bounded evidence into release capability.
 6. Repair IAM #190 and CP #479 under their own authority and CI requirements; do not conflate People provider provisioning with buyer commercial authority.
-7. Keep R0–R3 development parallel, but do not activate provider, market, legal-actor, payment, customs or protected infrastructure capabilities without their own governed acceptance.
+7. Keep R0–R3 development parallel. Reuse existing public/supplier/staff route implementations; complete #185's staff attribution hardening and plan the IAM/CP staff-identity successor separately.
+8. Keep Trade Docs #24/#25 in their documented stack; audit Regulations main before new work; requalify Pulse #63 against current IAM; repair ERP #132's genuine MatchInv/replay failures without weakening ledger integrity.
+9. Do not activate provider, market, legal-actor, payment, customs or protected infrastructure capabilities without their own governed acceptance.
 
 **No production GO, protected staging GO, live payment movement, legal-actor activation, or full DEV-07/DEV-11 acceptance is claimed by this audit.**
