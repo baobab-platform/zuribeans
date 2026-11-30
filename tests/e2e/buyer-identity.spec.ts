@@ -29,7 +29,7 @@ const workspaceForm = `<!doctype html>
 
 test("buyer workspace browser form sends only a selection hint and CSRF token", async ({ page }) => {
   let sessionCookieSeen = false
-  let submitted: URLSearchParams | null = null
+  const submitted: { body: URLSearchParams | null } = { body: null }
 
   await page.route("**/buyer/workspace**", async (route) => {
     const request = route.request()
@@ -56,7 +56,7 @@ test("buyer workspace browser form sends only a selection hint and CSRF token", 
     sessionCookieSeen = (request.headers().cookie ?? "").includes(
       `__Host-zb-iam-session=${sessionHandle}`,
     )
-    submitted = new URLSearchParams(request.postData() ?? "")
+    submitted.body = new URLSearchParams(request.postData() ?? "")
     await route.fulfill({
       status: 303,
       headers: {
@@ -106,8 +106,8 @@ test("buyer workspace browser form sends only a selection hint and CSRF token", 
   await expect(page.getByText("Buyer context verified")).toBeVisible()
 
   expect(sessionCookieSeen).toBe(true)
-  expect(submitted?.get("organisationId")).toBe(organisationId)
-  expect(submitted?.get("countryCode")).toBe("UG")
-  expect(submitted?.get("csrfToken")).toBe(csrfToken)
-  expect([...submitted!.keys()].sort()).toEqual(["countryCode", "csrfToken", "organisationId"])
+  expect(submitted.body?.get("organisationId")).toBe(organisationId)
+  expect(submitted.body?.get("countryCode")).toBe("UG")
+  expect(submitted.body?.get("csrfToken")).toBe(csrfToken)
+  expect([...submitted.body!.keys()].sort()).toEqual(["countryCode", "csrfToken", "organisationId"])
 })
