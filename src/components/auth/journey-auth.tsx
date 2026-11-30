@@ -3,6 +3,7 @@ import { AuthShell } from "@/components/auth/auth-shell"
 import { Alert } from "@/components/ui/alert"
 import { Button } from "@/components/ui/button"
 import { FieldDescription, Input } from "@/components/ui/form-controls"
+import type { ReactNode } from "react"
 import { loginSchema } from "@/lib/validation/login"
 import { toSafeRelativePath } from "@/lib/auth/safe-redirect"
 import { loginAction, loginWithSsoAction, type LoginErrorCode } from "@/app/login/actions"
@@ -27,11 +28,13 @@ export function JourneyAuth({
   mode,
   error,
   requestedNext,
+  additionalAction,
 }: {
   journey: Journey
   mode: Mode
   error?: string
   requestedNext?: string
+  additionalAction?: ReactNode
 }) {
   const buyer = journey === "buyer"
   const defaultNext = buyer ? "/account" : "/supplier"
@@ -174,6 +177,9 @@ export function JourneyAuth({
           </Button>
         </form>
       )}
+      {additionalAction ? (
+        <div className="mt-4 border-t border-line pt-4">{additionalAction}</div>
+      ) : null}
       <div className="mt-4 space-y-2 border-t border-line pt-3 text-sm">
         <p className="text-muted">
           {mode === "login" ? "New to ZuriBeans?" : "Already registered?"}{" "}
