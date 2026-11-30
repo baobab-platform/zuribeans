@@ -6,7 +6,12 @@ export const metadata: Metadata = {
   robots: { index: false, follow: false },
 }
 
-export default function BuyerIdentityWorkspacePage() {
+export default async function BuyerIdentityWorkspacePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ status?: string }>
+}) {
+  const { status } = await searchParams
   return (
     <main className="page-container max-w-4xl py-12">
       <p className="eyebrow">Platform identity / buyer context</p>
@@ -17,7 +22,7 @@ export default function BuyerIdentityWorkspacePage() {
         by this estate.
       </p>
       <section className="mt-9 rounded-panel border border-line bg-surface p-6 sm:p-8">
-        <BuyerIdentityWorkspace />
+        <BuyerIdentityWorkspace status={status} />
       </section>
     </main>
   )

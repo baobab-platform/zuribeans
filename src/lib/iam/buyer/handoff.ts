@@ -12,6 +12,8 @@ import { requireCurrentIamSession } from "../oidc/authority"
 import { fetchJson } from "../oidc/transport"
 import { currentBffWorkloadCredential } from "./workload"
 
+export const BUYER_WORKSPACE_SELECTION_COOKIE = "zb_buyer_workspace_selection"
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const RESOURCE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/
 const PUBLISHABLE_KEY = z.string().regex(/^pk_[A-Za-z0-9_-]{16,512}$/)

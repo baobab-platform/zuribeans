@@ -1,6 +1,7 @@
 import "server-only"
 import { z } from "zod"
 import {
+  BUYER_WORKSPACE_SELECTION_COOKIE,
   BuyerContextRefused,
   buyerSelection,
   readBuyerHandoffSettings,
@@ -277,6 +278,7 @@ export function authHandlers(deps: AuthDependencies = production) {
           headers,
         })
         cookie(response, SESSION, "", 0)
+    cookie(response, BUYER_WORKSPACE_SELECTION_COOKIE, "", 0)
         clearAttempt(response)
         return response
       } catch {
