@@ -33,7 +33,7 @@ export async function readBuyerWorkspaceSession(): Promise<BuyerWorkspaceSession
     const handle = (await cookies()).get(SESSION)?.value
     if (!handle || !OPAQUE_HANDLE.test(handle)) return { status: "signed-out" }
 
-    const session = await store.readSession(Handle)
+    const session = await store.readSession(handle)
     if (!session) return { status: "signed-out" }
 
     const current = await requireCurrentIamSession(session, settings)
