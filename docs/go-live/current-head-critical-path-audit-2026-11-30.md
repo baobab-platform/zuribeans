@@ -1,6 +1,6 @@
 # ZuriBeans Go-Live v3.0 — critical-path current-head audit
 
-**Audit timestamp:** 2026-11-30 18:25 SAST  
+**Audit timestamp:** 2026-11-30 18:35 SAST  
 **Authority:** ZB-GOLIVE-MP-001 v3.0 implementation directive; v2.0 remains the accepted programme baseline pending formal v3.0 approval.  
 **Scope:** Current-head companion PRs that materially affect the first coordinated delivery cycle. This is a bounded critical-path audit, not a claim that every open PR in every Baobab repository has been reviewed.  
 **Acceptance rule:** D1 source merge, D2 native implementation, D3 connected development, D4 work-package acceptance and protected release acceptance remain separate. Passing component or CI workflows does not promote a capability automatically.
@@ -37,7 +37,7 @@ The current ZuriBeans main branch already contains substantial public, buyer, su
 | ZuriBeans P0-A/B consumer | PR #176, head `d046c8bb5bf5a1cb96936d488aceadea5c719ba7` | Buyer shell overflow and unsupported Playwright 3xx mocks corrected; exact-head CI/Foundation/Security/Store/Codespaces workflows running or queued |
 | ZuriBeans evidence register | PR #183, this open audit/documentation increment | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
 | ZuriBeans supplier-ops attribution | PR #185, head `04908430038122c8f24c848aadb8383f4984be84` | Six-file source/docs-only hardening; image build, Prettier, lint, type-check, migrations, unit tests, stories, build and performance budgets pass; E2E in progress |
-| Trade DEV-07/11 vertical | PR #189, head `320e23a326001b5ad1c7affdddae1843e9caf70d` | Node 26 flag defect corrected; 69/77 core integration steps pass with no failures; DEV-11 actual PG retry/replay and outbox/inbox paths pass; INT-05 buyer authority remains held |
+| Trade DEV-07/11 vertical | PR #189, head `221b64dc0c6311bba8c49582636cce1e556aaa86` | 77-step core integration and DEV-11 PG inbox/replay pass on prior head; latest negative tests prove unsupported non-zero charges fail closed; fresh exact-head CI queued; INT-05 remains held |
 | Infrastructure DEV-11 | PR #72, head `806204116bb78c02e95bd837dbcb0111db2f56aa` | Reuse its successful exact-head qualification; genuine buyer runtime remains held |
 | IAM governed workload | PR #190, head `ac030e53f14640aa0d5e05f64f943d351915c48a` | Go formatting/readback fixture and separate Kratos/Hydra endpoint wiring corrected; exact-head CI/Foundation/INT-02/Ory/N08 reruns queued |
 | CP governed provider choice | PR #479, head `35f87444999d883b4264a1f9b7b310db33b09cc4` | Reuse the proposed dev-only maker/checker model only after exact-head CP CI and independent review |
