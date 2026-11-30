@@ -1,6 +1,6 @@
 # ZuriBeans Go-Live v3.0 — critical-path current-head audit
 
-**Audit timestamp:** 2026-11-30 17:40 SAST  
+**Audit timestamp:** 2026-11-30 17:45 SAST  
 **Authority:** ZB-GOLIVE-MP-001 v3.0 implementation directive; v2.0 remains the accepted programme baseline pending formal v3.0 approval.  
 **Scope:** Current-head companion PRs that materially affect the first coordinated delivery cycle. This is a bounded critical-path audit, not a claim that every open PR in every Baobab repository has been reviewed.  
 **Acceptance rule:** D1 source merge, D2 native implementation, D3 connected development, D4 work-package acceptance and protected release acceptance remain separate. Passing component or CI workflows does not promote a capability automatically.
@@ -34,7 +34,7 @@ The current ZuriBeans main branch already contains substantial public, buyer, su
 | Area | Current source / evidence | Disposition |
 |---|---|---|
 | ZuriBeans programme baseline | PR #174 merged as `15b622157909c6c106a57619f323aa6baab36e41` | Adopt v3.0 as the implementation directive; programme approval remains governed separately |
-| ZuriBeans P0-A/B consumer | PR #176, head `3c5d8e8c87617b446819266847ea326c0bdd4043` | CI quality gates through build/performance budgets pass; E2E and image build in progress; no connected buyer transaction acceptance |
+| ZuriBeans P0-A/B consumer | PR #176, head `d046c8bb5bf5a1cb96936d488aceadea5c719ba7` | Fixed buyer shell overflow and unsupported Playwright 3xx mocks; fresh exact-head CI/Foundation/Security/Store/Codespaces runs queued |
 | ZuriBeans evidence register | PR #183, this open audit/documentation increment | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
 | ZuriBeans supplier-ops attribution | PR #185, head `03853283a671a6644984622502dcea912ee3fe01` | Browser actor removed; server-owned `staff:ops` marker and action-level regression test; exact-head checks queued after reopen |
 | Trade DEV-07/11 vertical | PR #189, head `320e23a326001b5ad1c7affdddae1843e9caf70d` | Node 26 test-runner flag defect corrected; fresh exact-head CI/DEV-11 runs queued; genuine buyer-origin acceptance remains held |
