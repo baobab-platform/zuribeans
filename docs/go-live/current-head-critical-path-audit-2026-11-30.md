@@ -22,7 +22,7 @@ The current ZuriBeans main branch already contains substantial public, buyer, su
 |---|---|---|
 | ZuriBeans programme baseline | PR #174 merged as `15b622157909c6c106a57619f323aa6baab36e41` | Adopt v3.0 as the implementation directive; programme approval remains governed separately |
 | ZuriBeans P0-A/B consumer | PR #176, head `4566245b8c1fd9b906b31f4cf6e231e98d2081a2` | Retain existing PR; fix exact-head formatting gate before merge |
-| ZuriBeans evidence register | PR #183, head `b0660da7d6b6075bd4a50fd2eb03f89274c13cfd` | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
+| ZuriBeans evidence register | PR #183, this open audit/documentation increment | Continue as the register/audit documentation increment; keep draft until evidence is reconciled and CI passes |
 | ZuriBeans supplier-ops attribution | PR #185, head `91c951ae0d5feb7f3d222c6d90874d825551a165` | Review existing staff UI and remove browser-supplied actor attribution; draft pending exact-head CI |
 | Trade DEV-07/11 vertical | PR #189, head `13a7c9e2929d4c7a9a1e5efa416ae5b1e81ec7f7` | Retain as the cohesive integration owner; repair RFQ/quotation CI failure and close genuine buyer-origin acceptance before merge |
 | Infrastructure DEV-11 | PR #72, head `806204116bb78c02e95bd837dbcb0111db2f56aa` | Reuse its successful exact-head qualification; genuine buyer runtime remains held |
