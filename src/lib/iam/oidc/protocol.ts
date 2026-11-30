@@ -5,6 +5,7 @@ import { z } from "zod"
 import { newOpaqueHandle, type LoginTransaction } from "../store/confidential-store"
 import {
   AuthenticationDenied,
+  UpstreamUnavailable,
   secureUrl,
   TRADE_AUDIENCE,
   TRADE_BUY_SCOPE,
@@ -72,7 +73,8 @@ export async function discover(
     config.timeout = 5
     oidc.enableNonRepudiationChecks(config)
     return config
-  } catch {
+  } catch (error) {
+    if (error instanceof UpstreamUnavailable) throw error
     throw new AuthenticationDenied()
   }
 }
@@ -168,7 +170,8 @@ export async function exchange(
       createdAt: now,
       expiresAt,
     }
-  } catch {
+  } catch (error) {
+    if (error instanceof UpstreamUnavailable) throw error
     throw new AuthenticationDenied()
   }
 }

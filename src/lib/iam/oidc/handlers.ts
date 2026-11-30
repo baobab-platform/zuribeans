@@ -1,17 +1,22 @@
 import "server-only"
 import { z } from "zod"
 import {
+  BuyerContextRefused,
   buyerSelection,
   readBuyerHandoffSettings,
   resolveBuyerHandoff,
   type BuyerHandoffSettings,
 } from "../buyer/handoff"
 import { timingSafeEqual } from "node:crypto"
-import { buyerCommitSelection, commitBuyerPurchase, readBuyerCommitSettings } from "../buyer/commit"
 import { NextRequest, NextResponse } from "next/server"
 import { newOpaqueHandle, type ConfidentialSessionStore } from "../store/confidential-store"
 import { createConfidentialStoreFromEnv } from "../store/redis-backend"
-import { AuthenticationDenied, readAuthSettings, type AuthSettings } from "./settings"
+import {
+  AuthenticationDenied,
+  UpstreamUnavailable,
+  readAuthSettings,
+  type AuthSettings,
+} from "./settings"
 import { begin, discover, exchange } from "./protocol"
 import { requireCurrentIamSession } from "./authority"
 import { limitedBody } from "./transport"
@@ -36,6 +41,9 @@ function cookie(
   sameSite: "strict" | "lax" = "strict",
 ) {
   response.cookies.set(name, value, { secure: true, httpOnly: true, path: "/", sameSite, maxAge })
+}
+function unavailable() {
+  return NextResponse.json({ error: "temporarily_unavailable" }, { status: 503, headers })
 }
 function clearAttempt(response: NextResponse) {
   cookie(response, ATTEMPT, "", 0, "lax")
@@ -158,9 +166,9 @@ export function authHandlers(deps: AuthDependencies = production) {
         const response = new NextResponse(
           '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
             '<meta name="referrer" content="no-referrer">' +
-            '<meta http-equiv="refresh" content="0;url=/account">' +
+            '<meta http-equiv="refresh" content="0;url=/buyer/workspace">' +
             "<title>Completing sign-in</title></head><body>" +
-            '<p>Completing sign-in. <a href="/account">Continue to your account</a>.</p>' +
+            '<p>Completing sign-in. <a href="/buyer/workspace">Continue to your account</a>.</p>' +
             "</body></html>",
           {
             status: 200,
@@ -199,8 +207,8 @@ export function authHandlers(deps: AuthDependencies = production) {
           { authenticated: true, expiresAt: current.expiresAt, csrfToken: session.csrfToken },
           { headers },
         )
-      } catch {
-        return denied()
+      } catch (error) {
+        return error instanceof UpstreamUnavailable ? unavailable() : denied()
       }
     },
     /** Company/country are selection requests, never browser-supplied authority. */
@@ -233,48 +241,12 @@ export function authHandlers(deps: AuthDependencies = production) {
           deps.fetcher,
         )
         return NextResponse.json({ buyer }, { headers })
-      } catch {
-        return denied()
-      }
-    },
-    /** Consequential buyer purchase is distinct from context discovery.
-     * The browser can select only cart, organisation, country and replay key;
-     * a fresh IAM human session, confidential caller token and Trade operation
-     * readback are mandatory on every attempt.
-     */
-    async buyerCommit(request: NextRequest) {
-      try {
-        const ctx = context(request, true)
-        if (!ctx) return denied(404)
-        const target = readBuyerCommitSettings()
-        if (!target) return denied(404)
-        const value = handle(request, SESSION)
-        if (!value || request.headers.get("content-type") !== "application/json")
-          throw new AuthenticationDenied()
-        const session = await ctx.store.readSession(value)
-        if (!session) throw new AuthenticationDenied()
-        const bytes = await limitedBody(request.body, AbortSignal.timeout(5000), 2048)
-        const body = buyerCommitSelection
-          .extend({ csrfToken: z.string().regex(opaque) })
-          .strict()
-          .parse(JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(bytes)))
-        if (!timingSafeEqual(Buffer.from(body.csrfToken), Buffer.from(session.csrfToken)))
-          throw new AuthenticationDenied()
-        const result = await commitBuyerPurchase(
-          session,
-          ctx.settings,
-          target,
-          {
-            cartId: body.cartId,
-            organisationId: body.organisationId,
-            countryCode: body.countryCode,
-            idempotencyKey: body.idempotencyKey,
-          },
-          deps.fetcher,
-        )
-        return NextResponse.json({ purchase: result }, { headers })
-      } catch {
-        return denied()
+      } catch (error) {
+        return error instanceof UpstreamUnavailable
+          ? unavailable()
+          : error instanceof BuyerContextRefused
+            ? denied(403)
+            : denied()
       }
     },
     /** Local logout remains possible when IAM is unavailable. It revokes

@@ -1,5 +1,5 @@
 import "server-only"
-import { AuthenticationDenied, secureUrl } from "./settings"
+import { AuthenticationDenied, UpstreamUnavailable, secureUrl } from "./settings"
 import { withBffCredentialedHttpSpan } from "@/lib/observability/w3c"
 
 /** Count decoded bytes through completion, including peers that stall after headers.
@@ -38,26 +38,30 @@ export async function limitedBody(
     void reader.cancel().catch(() => undefined)
   }
 }
+
 /** Exact endpoint allowlist applies before any credential is obtained or sent.
- * openid-client uses this same bounded transport for token exchange and JWKS;
- * redirects, cache reuse, retries and arbitrary metadata endpoints are forbidden.
+ * A network/timeout/429/5xx failure is transient unavailability; a rejected
+ * credential, redirect, malformed response or wrong content type is denial.
  */
 export function credentialFetch(
   endpoints: readonly string[],
   fetcher: typeof fetch = fetch,
 ): typeof fetch {
   return async (input, init) => {
+    let url: string
     try {
-      const url = secureUrl(String(input)).href
+      url = secureUrl(String(input)).href
       if (!endpoints.includes(url) || process.env.NODE_TLS_REJECT_UNAUTHORIZED === "0")
         throw new Error()
-      const signal = AbortSignal.any([
-        AbortSignal.timeout(5000),
-        ...(init?.signal ? [init.signal] : []),
-      ])
-      // One actual allowlisted outbound request owns one exported client
-      // span. Never propagate an invented/unexported child ID.
-      const response = await withBffCredentialedHttpSpan(async (traceparent) => {
+    } catch {
+      throw new AuthenticationDenied()
+    }
+    const timeout = AbortSignal.timeout(5000)
+    const signal = AbortSignal.any([timeout, ...(init?.signal ? [init.signal] : [])])
+    let response: Response
+    try {
+      // One actual allowlisted outbound request owns one exported client span.
+      const traceResponse = await withBffCredentialedHttpSpan(async (traceparent) => {
         const headers = new Headers(init?.headers)
         if (traceparent) headers.set("traceparent", traceparent)
         return fetcher(url, {
@@ -68,25 +72,32 @@ export function credentialFetch(
           signal,
         })
       })
-      if (
-        !response.ok ||
-        !/^application\/(?:json|jwk-set\+json)(?:;|$)/i.test(
-          response.headers.get("content-type") ?? "",
-        )
-      )
-        throw new Error()
-      const bytes = await limitedBody(response.body, signal)
-      // Preserve no response headers that could expose provider cookies. The
-      // OAuth library sees the exact bounded JSON bytes for its own validation.
-      return new Response(Buffer.from(bytes), {
-        status: response.status,
-        headers: { "Content-Type": "application/json" },
-      })
+      response = traceResponse
     } catch {
+      throw new UpstreamUnavailable()
+    }
+    if (response.status === 429 || response.status >= 500) throw new UpstreamUnavailable()
+    if (
+      !response.ok ||
+      !/^application\/(?:json|jwk-set\+json)(?:;|$)/i.test(
+        response.headers.get("content-type") ?? "",
+      )
+    )
+      throw new AuthenticationDenied()
+    let bytes: Uint8Array
+    try {
+      bytes = await limitedBody(response.body, signal)
+    } catch {
+      if (timeout.aborted) throw new UpstreamUnavailable()
       throw new AuthenticationDenied()
     }
+    return new Response(Buffer.from(bytes), {
+      status: response.status,
+      headers: { "Content-Type": "application/json" },
+    })
   }
 }
+
 export async function fetchJson(
   url: string,
   init: RequestInit,
@@ -95,7 +106,8 @@ export async function fetchJson(
   try {
     const response = await credentialFetch([url], fetcher)(url, init)
     return JSON.parse(await response.text())
-  } catch {
+  } catch (error) {
+    if (error instanceof UpstreamUnavailable) throw error
     throw new AuthenticationDenied()
   }
 }

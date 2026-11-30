@@ -99,9 +99,12 @@ names (ADR-IAM-0023 section 100). Estate-local values use `ZURIBEANS_IAM_*`.
 - The tests use synthetic issuers, keys and tokens through an injected fetcher and an in-memory
   backend. They prove the protocol and fail-closed checks only. They are not evidence of IAM,
   CP or Trade qualification, production certification or go-live readiness.
-- The UI is not switched to this flow yet. `/login` and `/account` keep the ADR 0005 behaviour
-  until step 3 gives Trade an operation that consumes the BFF's evidence. Switching the UI then
-  is a separate change.
+- The legacy `/login`, `/account`, buyer password and supplier journeys retain their
+  ADR 0005/0006 Medusa-session behaviour. A separate explicit Baobab Identity entry point and
+  `/buyer/workspace` context consumer are proposed in ZuriBeans PR #176. They do not replace the
+  legacy customer session, make Medusa a platform identity authority, or establish connected
+  IAM/CP/Trade acceptance. This remains an implementation candidate under this ADR's **Proposed**
+  status; it does not amend Shared identity contracts or owner-system authority.
 - ADR 0005's statement that Medusa's customer identity is "Trade's authoritative representation
   of a buyer" is superseded for authorization purposes by the ZB-G03 ruling. A Medusa customer is
   a commerce record, not identity or purchasing evidence.

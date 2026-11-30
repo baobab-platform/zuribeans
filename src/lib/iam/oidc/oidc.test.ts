@@ -50,7 +50,8 @@ function fixture(proxy = false) {
     tokenAudience = "baobab-trade",
     tokenScope = "openid trade:buy"
   let endpoint = settings.issuer + "token"
-  let tokenLifetime = 600
+  let tokenLifetime = 600,
+    actorType = "human"
   const fetcher = vi.fn<typeof fetch>(async (input, init) => {
     const url = String(input)
     if (url.endsWith("/.well-known/openid-configuration"))
@@ -126,6 +127,7 @@ function fixture(proxy = false) {
         sub: "provider-subject-not-cp-uuid",
         aud: tokenAudience,
         client_id: settings.clientId,
+        actor_type: actorType,
         exp: Math.floor(Date.now() / 1000) + tokenLifetime,
         scope: tokenScope,
       })
@@ -201,6 +203,7 @@ function fixture(proxy = false) {
       tokenScope?: string
       endpoint?: string
       tokenLifetime?: number
+      actorType?: string
     }) => {
       claims = v.claims ?? claims
       inactive = v.inactive ?? inactive
@@ -209,6 +212,7 @@ function fixture(proxy = false) {
       tokenAudience = v.tokenAudience ?? tokenAudience
       endpoint = v.endpoint ?? endpoint
       tokenLifetime = v.tokenLifetime ?? tokenLifetime
+      actorType = v.actorType ?? actorType
     },
   }
 }
@@ -241,8 +245,8 @@ describe("OIDC login, confidential callback and current IAM session", () => {
       "default-src 'none'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'",
     )
     const body = await response.text()
-    expect(body).toContain('<meta http-equiv="refresh" content="0;url=/account">')
-    expect(body).toContain('<a href="/account">')
+    expect(body).toContain('<meta http-equiv="refresh" content="0;url=/buyer/workspace">')
+    expect(body).toContain('<a href="/buyer/workspace">')
     expect(body).not.toMatch(/<script|<form|https:|state=|code=/)
     for (const privateValue of [
       "fixture-one-time-code",
@@ -369,6 +373,7 @@ describe("OIDC login, confidential callback and current IAM session", () => {
     { tokenAudience: "baobab-cms" },
     { tokenAudience: "baobab-control-plane" },
     { tokenScope: "openid context:resolve" },
+    { actorType: "workload" },
   ])(
     "rejects invalid identity or current authority %j without issuing a session",
     async (change) => {

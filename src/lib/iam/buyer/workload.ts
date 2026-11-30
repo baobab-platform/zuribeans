@@ -51,6 +51,7 @@ export async function currentBffWorkloadCredential(
       active: z.literal(true),
       iss: z.literal(settings.issuer),
       client_id: z.literal(settings.clientId),
+      actor_type: z.literal("workload"),
       sub: z.literal(settings.clientId),
       aud: z
         .union([z.string(), z.array(z.string())])
