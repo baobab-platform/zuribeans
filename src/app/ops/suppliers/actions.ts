@@ -12,6 +12,7 @@ import {
 } from "@/lib/supplier/repository"
 import { requestErpBusinessPartnerProjection } from "@/lib/supplier/erp-projection"
 import type { SupplierStatus } from "@/lib/supplier/lifecycle"
+import { OPS_STAFF_ACTOR } from "@/lib/auth/ops-actor"
 import {
   clearOpsSessionCookie,
   isOpsAuthenticated,
@@ -40,7 +41,6 @@ export async function opsTransitionAction(formData: FormData): Promise<void> {
 
   const id = formData.get("id")?.toString()
   const status = formData.get("status")?.toString() as SupplierStatus | undefined
-  const actor = formData.get("actor")?.toString() || "ops"
   const reason = formData.get("reason")?.toString()
 
   if (!id || !status) redirect("/ops/suppliers?error=invalid")
@@ -49,7 +49,7 @@ export async function opsTransitionAction(formData: FormData): Promise<void> {
     await transitionSupplierStatus({
       supplierOrganisationId: id,
       toStatus: status,
-      actor: `staff:${actor}`,
+      actor: OPS_STAFF_ACTOR,
       reason,
     })
   } catch {
@@ -65,7 +65,6 @@ export async function opsDocumentRefAction(formData: FormData): Promise<void> {
   const kind = formData.get("kind")?.toString()
   const label = formData.get("label")?.toString()
   const externalReference = formData.get("externalReference")?.toString()
-  const actor = formData.get("actor")?.toString() || "ops"
 
   if (!id || !kind || !label) redirect(`/ops/suppliers/${id}?error=invalid`)
 
@@ -74,7 +73,7 @@ export async function opsDocumentRefAction(formData: FormData): Promise<void> {
     kind,
     label,
     externalReference,
-    recordedBy: `staff:${actor}`,
+    recordedBy: OPS_STAFF_ACTOR,
   })
   redirect(`/ops/suppliers/${id}`)
 }
@@ -83,14 +82,13 @@ export async function opsErpReadyAction(formData: FormData): Promise<void> {
   if (!(await isOpsAuthenticated())) redirect("/ops/suppliers?error=unauthorized")
 
   const id = formData.get("id")?.toString()
-  const actor = formData.get("actor")?.toString() || "ops"
   if (!id) redirect("/ops/suppliers?error=invalid")
 
   try {
     await setErpProjectionStatus({
       supplierOrganisationId: id,
       status: "READY",
-      actor: `staff:${actor}`,
+      actor: OPS_STAFF_ACTOR,
     })
   } catch {
     redirect(`/ops/suppliers/${id}?error=erp`)
@@ -103,12 +101,11 @@ export async function opsErpProjectAction(formData: FormData): Promise<void> {
   if (!(await isOpsAuthenticated())) redirect("/ops/suppliers?error=unauthorized")
 
   const id = formData.get("id")?.toString()
-  const actor = formData.get("actor")?.toString() || "ops"
   if (!id) redirect("/ops/suppliers?error=invalid")
 
   const result = await requestErpBusinessPartnerProjection({
     supplierOrganisationId: id,
-    actor: `staff:${actor}`,
+    actor: OPS_STAFF_ACTOR,
   })
 
   if (!result.ok) {
@@ -132,7 +129,6 @@ export async function opsVerifyCapabilityAction(formData: FormData): Promise<voi
   const id = formData.get("id")?.toString()
   const capabilityId = formData.get("capabilityId")?.toString()
   const outcome = formData.get("outcome")?.toString()
-  const actor = formData.get("actor")?.toString() || "ops"
 
   if (!id || !capabilityId || (outcome !== "verified" && outcome !== "rejected")) {
     redirect(`/ops/suppliers/${id}?error=invalid`)
@@ -142,7 +138,7 @@ export async function opsVerifyCapabilityAction(formData: FormData): Promise<voi
     supplierOrganisationId: id,
     capabilityId,
     status: outcome,
-    verifiedBy: `staff:${actor}`,
+    verifiedBy: OPS_STAFF_ACTOR,
   })
   if (!row) redirect(`/ops/suppliers/${id}?error=not_found`)
   redirect(`/ops/suppliers/${id}`)
@@ -154,7 +150,6 @@ export async function opsVerifyCertificationAction(formData: FormData): Promise<
   const id = formData.get("id")?.toString()
   const certificationId = formData.get("certificationId")?.toString()
   const outcome = formData.get("outcome")?.toString()
-  const actor = formData.get("actor")?.toString() || "ops"
 
   if (!id || !certificationId || (outcome !== "verified" && outcome !== "rejected")) {
     redirect(`/ops/suppliers/${id}?error=invalid`)
@@ -164,7 +159,7 @@ export async function opsVerifyCertificationAction(formData: FormData): Promise<
     supplierOrganisationId: id,
     certificationId,
     status: outcome,
-    verifiedBy: `staff:${actor}`,
+    verifiedBy: OPS_STAFF_ACTOR,
   })
   if (!row) redirect(`/ops/suppliers/${id}?error=not_found`)
   redirect(`/ops/suppliers/${id}`)
