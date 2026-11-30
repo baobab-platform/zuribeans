@@ -66,8 +66,8 @@ export default async function OpsSupplierDetailPage({
           : ""}
       </p>
       <p className="text-sm text-muted">
-        Audit attribution: <code>staff:ops</code> (shared interim key; not a named staff
-        identity).
+        Audit attribution: <code>staff:ops</code> (shared interim key; not a
+        named staff identity).
       </p>
       {error ? (
         <Alert title="Action failed" tone="danger">
