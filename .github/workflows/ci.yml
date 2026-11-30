@@ -67,10 +67,13 @@ jobs:
         env:
           NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: pnpm install --frozen-lockfile
-      # The governed image carries 1.62.1 browsers. Install the exact revisions
-      # required by this repository's synchronized 1.63.0 client before any suite.
+      # The frontend-e2e image supplies the browser system libraries. Install
+      # only the exact browser revisions for this lockfile; the next step launches
+      # Chromium, Firefox and WebKit to verify both revisions and runtime libraries.
+      # Avoid apt mutation here: hosted Ubuntu package mirrors are not a runtime
+      # dependency and have intermittently returned 404s before application checks.
       - name: Install synchronized Playwright browser revisions
-        run: pnpm exec playwright install --with-deps chromium firefox webkit
+        run: pnpm exec playwright install chromium firefox webkit
       - name: Preserve earlier gate originals after an unscoped Playwright invocation
         run: node scripts/dev11-report-custody.node.mjs
       - name: Prepare Firefox home ownership
