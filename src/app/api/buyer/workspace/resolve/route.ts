@@ -1,9 +1,6 @@
 import { timingSafeEqual } from "node:crypto"
 import { NextRequest, NextResponse } from "next/server"
-import {
-  BUYER_WORKSPACE_SELECTION_COOKIE,
-  buyerSelection,
-} from "@/lib/iam/buyer/handoff"
+import { BUYER_WORKSPACE_SELECTION_COOKIE, buyerSelection } from "@/lib/iam/buyer/handoff"
 import { SESSION } from "@/lib/iam/oidc/handlers"
 import { readAuthSettings } from "@/lib/iam/oidc/settings"
 import { createConfidentialStoreFromEnv } from "@/lib/iam/store/redis-backend"
@@ -74,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   let session
   try {
-    session = await store.readSession(handle)
+    session = await store.readSession(Handle)
   } catch {
     return redirectToWorkspace(request, "unavailable")
   }
