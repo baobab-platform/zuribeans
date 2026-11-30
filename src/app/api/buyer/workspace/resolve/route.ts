@@ -71,7 +71,7 @@ export async function POST(request: NextRequest): Promise<NextResponse> {
 
   let session
   try {
-    session = await store.readSession(Handle)
+    session = await store.readSession(handle)
   } catch {
     return redirectToWorkspace(request, "unavailable")
   }
