@@ -109,7 +109,7 @@ test("buyer workspace browser form sends only a selection hint and CSRF token", 
   await expect(page.getByText("Buyer context verified")).toBeVisible()
 
   expect(sessionCookieSeen).toBe(true)
-  expect(submitted.body?.get("organisationId")).toBe(market)
+  expect(submitted.body?.get("organisationId")).toBe(organisationId)
   expect(submitted.body?.get("countryCode")).toBe("UG")
   expect(submitted.body?.get("csrfToken")).toBe(csrfToken)
   expect([...submitted.body!.keys()].sort()).toEqual(["countryCode", "csrfToken", "organisationId"])
