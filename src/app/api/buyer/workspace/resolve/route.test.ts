@@ -58,7 +58,7 @@ describe("POST /api/buyer/workspace/resolve", () => {
     const setCookie = response.headers.get("set-cookie") ?? ""
     expect(setCookie).toContain("HttpOnly")
     expect(setCookie).toContain("Secure")
-    expect(setCookie).toContain("SameSite=Strict")
+    expect(setCookie).toContain("SameSite=strict")
     expect(setCookie).toContain("Max-Age=60")
   })
 
