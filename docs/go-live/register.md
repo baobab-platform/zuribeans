@@ -55,39 +55,40 @@ This dated snapshot supplements the historical observations above; it does not r
 
 ### ZuriBeans buyer identity/context — PR #176
 
-- Head: `b91f8cb8570ccd7e358a7495f459739ff706613b`; base: `464d25db413a4505ac0c8fe72b6c73ac4a17b89f`.
-- The apt-free Playwright browser installation from merged PR #184 is now in the branch. Chromium, Firefox and WebKit launched successfully in the previous exact-head run.
-- The latest exact-head CI run is in progress after correcting the diagnostic script formatting and removing deleted source paths from the bounded formatter readback.
-- The performance-budget step has not yet produced a new chunk inventory. Do not change client dependencies or relax the 800 KiB budget until the inventory is available.
+- Current head: `427f08d46973553557d548dd6c1816c578b8e907`; base: `464d25db413a4505ac0c8fe72b6c73ac4a17b89f`.
+- Corrections on this head apply repository Prettier output to the six files identified by the preceding CI formatter readback, export the existing opaque-handle validator from the confidential store and import it from the buyer resolve route, and remove failure-time source-dump logging from the CI workflow. The 800 KiB JavaScript budget is unchanged.
+- Exact-head validation has been triggered but is not complete at this snapshot: CI run [46442347413](https://github.com/baobab-platform/zuribeans/actions/runs/46442347413), Foundation [46442349459](https://github.com/baobab-platform/zuribeans/actions/runs/46442349459), Security [46442348064](https://github.com/baobab-platform/zuribeans/actions/runs/46442348064), Store compatibility [46442347504](https://github.com/baobab-platform/zuribeans/actions/runs/46442347504), Codespaces [46442347385](https://github.com/baobab-platform/zuribeans/actions/runs/46442347385) and action pinning [46442348291](https://github.com/baobab-platform/zuribeans/actions/runs/46442348291) were queued; CodeQL run [46442337437](https://github.com/baobab-platform/zuribeans/actions/runs/46442337437) was in progress.
+- The preceding exact-head candidate `564ba751484d2424c5539bf146aff72c2af9e556` did not pass: CI run [46440351814](https://github.com/baobab-platform/zuribeans/actions/runs/46440351814) failed formatting (seven files) and the deployable-image build failed because `src/app/api/buyer/workspace/resolve/route.ts` imported the nonexistent `@/lib/iam/session-store` module. Foundation run [46440354483](https://github.com/baobab-platform/zuribeans/actions/runs/46440354483) consequently failed its container build. Lint, type-check, migrations, unit/browser tests, build and performance enforcement were skipped after the formatting gate.
+- The earlier performance measurement remains a required recheck: run [46436307848](https://github.com/baobab-platform/zuribeans/actions/runs/46436307848) measured 803.3 KiB emitted client JavaScript against the unchanged 800.0 KiB ceiling. No new chunk inventory exists yet on the corrected head; do not mark the performance budget as passed until it is measured.
+- Scope remains D1 buyer identity/context only. Synthetic provider/Trade tests do not establish connected IAM/CP/Trade, native purchase authority, D2/D3/D4, Shared EA Gate D/E or protected activation.
 
 ### New TMS implementation — PR #32
 
-- Head: `dd830a5c716d0b7c374bc4f6d8fe39453e08d0fd`.
-- TMS PLAN-01 Canonical Transport Domain, Foundation Repository Gates and secret scanning all pass on this exact head.
-- Ready for independent review. This D1 increment validates and reconstructs route snapshots before a plan revision; it does not authenticate, persist, approve, book or dispatch transport.
+- Head: `dd830a5c716d0b7c374bc4f6d8fe39453e08d0fd`; base: `dca371fd36fca74f094570a0490bfbfdf9dc1387`.
+- TMS PLAN-01 Canonical Transport Domain run [46427835561](https://github.com/baobab-platform/baobab-tms/actions/runs/46427835561), Foundation run [46427835616](https://github.com/baobab-platform/baobab-tms/actions/runs/46427835616) and secret scanning run [46427836994](https://github.com/baobab-platform/baobab-tms/actions/runs/46427836994) all pass on this exact head.
+- This D1 increment validates and reconstructs route snapshots before a plan revision; it does not authenticate, persist, approve, book or dispatch transport.
 
 ### Payments partial-refund regression — PR #51
 
-- Head: `e87ff942db9006afd0630cd0eb68b509c755a384`.
-- Rust CI, native PG17 and Payments D1 pass; Foundation failed on pre-existing Rust dependency and runtime-image findings, not on the new regression.
-- The PR remains draft pending the separate security remediation below and a re-run against the updated main. Its scope is synthetic sandbox/component behaviour only.
+- Head: `06ab9bd9098c7fc2211de7157053db2b189a559f`; base: `7d5795e1743713361111832aa4fdbd12dce81d86`.
+- Foundation [46436761269](https://github.com/baobab-platform/baobab-payments/actions/runs/46436761269), secret scanning [46436759939](https://github.com/baobab-platform/baobab-payments/actions/runs/46436759939), Rust CI [46436758673](https://github.com/baobab-platform/baobab-payments/actions/runs/46436758673), native PG17 [46436758725](https://github.com/baobab-platform/baobab-payments/actions/runs/46436758725) and Payments D1 [46436758618](https://github.com/baobab-platform/baobab-payments/actions/runs/46436758618) all pass on this exact head.
+- The test remains synthetic sandbox/component evidence only; it does not establish durable refund persistence, concurrent native reservation, provider execution, settlement, webhook reconciliation or ERP posting.
 
 ### Payments dependency/runtime remediation — PR #42
 
-- Head: `f8dbc312ba0dc27623da0ea41064b9b216b3bc05`.
-- Consolidates the mutually blocking RustSec and distroless runtime findings: `url` 2.5.9, compatible `form_urlencoded` 1.2.3, `tokio` 1.54.1, the existing Cargo group updates and the verified distroless digest.
-- Rust CI, native PG17, Foundation, Payments D1 and settlement workflows are running. The standalone distroless PR #41 is held as superseded until this combined change passes.
+- Merged on 30 November 2026 as `7d5795e1743713361111832aa4fdbd12dce81d86`.
+- Consolidates the RustSec and distroless runtime remediation. This merged commit is the base of PR #51.
 
 ### Shared content-listing architecture proposal — PR #478
 
-- Proposed ADR-SHARED-046 defines the missing context-bound `content.entry.list` contract needed by ZuriBeans Insights. It deliberately does not add a capability to the canonical catalogue or create a CP binding, IAM grant or CMS runtime.
-- Foundation and Codespaces checks pass. The Shared DEV-10 source-matrix job failed because GitHub returns 403 for the disabled `baobab-dev` repository. This is an external repository-availability blocker; no access restriction is bypassed.
-- The accepted v2.3 governance test was updated to keep Proposed ADRs outside the historical accepted-decision audit while still requiring a unique Proposed index entry. CI is re-running on the correction.
+- Head: `d82ed456defb797eb7c3f002b055a22446a022b9`; PR remains draft.
+- CI [46432392036](https://github.com/baobab-platform/shared/actions/runs/46432392036), Codespaces [46432391920](https://github.com/baobab-platform/shared/actions/runs/46432391920) and Foundation [46432392291](https://github.com/baobab-platform/shared/actions/runs/46432392291) pass. DEV-10 environment/private-consumer run [46432392034](https://github.com/baobab-platform/shared/actions/runs/46432392034) fails because the disabled `baobab-dev` source repository returns HTTP 403; no gate or access restriction is bypassed.
+- Proposed ADR-SHARED-046 defines the missing context-bound `content.entry.list` contract needed by ZuriBeans Insights. It does not add a capability to the canonical catalogue or create a CP binding, IAM grant or CMS runtime.
 
 ### Existing P0 connected work
 
-- Trade #189 remains open and not mergeable (`dirty`) at head `59f7891bb210d24293238028e343a4eac5bbbc18`; it must be reconciled with current Trade main before further merge consideration. Trade #242 remains draft on the #189 feature-branch lineage.
-- Infrastructure #69 and #72 have green exact-head workflow sets, but both are based on `a3e85794ee58266088efa846b34f58a92b996e45` while Infrastructure main has advanced to `c9fb6ef6eaca3de1b84677335c25675f43e946ad`. Reconcile before merge. Their source/preflight checks do not qualify the genuine buyer-origin runtime, which remains held.
+- Trade #189 head: `13a7c9e2929d4c7a9a1e5efa416ae5b1e81ec7f7`; base: `ad4655f56bf6e54e073137003789e765b1a8fca9`. Foundation [46436961672](https://github.com/baobab-platform/baobab-trade/actions/runs/46436961672), ADR conformance, security, dev-container, native buyer-owner and ERP/RabbitMQ workflows pass, but CI run [46436959153](https://github.com/baobab-platform/baobab-trade/actions/runs/46436959153) fails in `core-module-integration` at `DEV-07 RFQ and quotation kernel`; dependent native RFQ/quotation and later integration steps are skipped. PR #242 remains draft on the #189 feature lineage. Do not describe #189 as merge-ready.
+- Infrastructure #72 head: `806204116bb78c02e95bd837dbcb0111db2f56aa`; base: `c9fb6ef6eaca3de1b84677335c25675f43e946ad`. Its 16 exact-head workflow runs, including Foundation, infrastructure CI, INT-02/03 and DEV-15, pass. The genuine buyer-origin connected runtime remains an explicit hold; these workflow results do not qualify it. Infrastructure #69 is closed and superseded by #72.
 
 ### CMS-backed Insights dependency
 
