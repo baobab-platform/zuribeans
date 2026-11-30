@@ -49,7 +49,6 @@ The canonical cross-owner status is the [Shared #472 evidence-reconciliation PR]
 
 Shared historical runtime dates and original receipts remain unchanged. The Shared register states observations older than seven days are stale; source reconciliation or a new local commit does not refresh those receipts. Local ZuriBeans rows above are work-planning observations and must not upgrade, downgrade or replace Shared package assessments.
 
-
 ## 30 November 2026 — current source reconciliation
 
 This dated snapshot supplements the historical observations above; it does not rewrite or refresh prior Shared EA evidence. The v2.0 accepted baseline and v3.0 proposed implementation target remain unchanged.
