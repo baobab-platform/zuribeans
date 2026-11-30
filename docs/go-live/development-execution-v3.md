@@ -52,7 +52,10 @@ D1–D4 are local reporting labels only. Shared EA Gates A–E remain unchanged.
 - Keep sandbox payment and billing effects non-live. Payments owns movement/settlement; ERP owns accounting consequences; Subscriptions owns billing/metering semantics.
 - Qualify each market, lane direction, product class and provider independently before protected or live use.
 
-### P1-E — integration, security and operations (ZB-G11–13)
+### P0/P1-E — integration, security and operations (ZB-G11–13)
+
+- **P0 DEV-11 buyer-origin/custody critical path:** prepare Infrastructure #69 (connected identity and authority prerequisite) and Infrastructure #72 (operational qualification and independent evidence custody) in parallel. Carry accepted identity evidence into the operational run at compatible immutable pins. Trade, ERP, IAM, CP and ZuriBeans must provide their own native evidence; an HTTP BFF receipt is not genuine buyer-origin or eight-profile custody acceptance.
+- **P1 DEV-12/13:** native PG17 migration/restore/replay and protected staging/production-entry evidence remain separate operational work packages. They must not be conflated with the P0 connected buyer-origin proof.
 
 - Build disposable real-component journeys with synthetic identities and data, exact pins, independent receipts, negative cases, replay and teardown.
 - Implement threat models, dependency/secret scanning, observability, correlation, SLOs, signed provenance/SBOM, migration, backup/restore, failure injection and runbooks now.
