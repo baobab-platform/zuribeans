@@ -6,6 +6,8 @@
 **Protected staging / production activation:** NOT DEMONSTRATED by this register.
 **Evidence rule:** source presence is recorded separately from native behaviour, connected-development receipts, provider qualification, legal authority and activation. No status is inferred from another repository's tests or from documentation alone.
 
+> **Snapshot note (30 November):** The detailed section below titled “Initial 30 November source snapshot” records the source state when that register update was first prepared. Its exact-head PR and workflow details are superseded by [`current-head-critical-path-audit-2026-11-30.md`](./current-head-critical-path-audit-2026-11-30.md), which records the later 16:50 SAST verification. Historical Shared observations remain unchanged.
+
 ## Current source and governance posture
 
 | Work package       | Current evidence-backed posture                                                                                                                                             | D1/D2/D3/D4 boundary                                                    | Immediate action                                                                                                                                                                    | Accountable owners                             |
@@ -49,7 +51,7 @@ The canonical cross-owner status is the [Shared #472 evidence-reconciliation PR]
 
 Shared historical runtime dates and original receipts remain unchanged. The Shared register states observations older than seven days are stale; source reconciliation or a new local commit does not refresh those receipts. Local ZuriBeans rows above are work-planning observations and must not upgrade, downgrade or replace Shared package assessments.
 
-## 30 November 2026 — current source reconciliation
+## Initial 30 November source snapshot — superseded by current-head audit
 
 This dated snapshot supplements the historical observations above; it does not rewrite or refresh prior Shared EA evidence. The v2.0 accepted baseline and v3.0 proposed implementation target remain unchanged.
 
