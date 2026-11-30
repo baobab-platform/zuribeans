@@ -21,7 +21,6 @@ export function BuyerIdentityWorkspace() {
 
   useEffect(() => {
     let active = true
-    setState("loading")
     fetch("/api/iam/session", { cache: "no-store", credentials: "same-origin" })
       .then(async (response) => {
         if (response.status === 401) {
@@ -228,7 +227,10 @@ export function BuyerIdentityWorkspace() {
         </p>
         <button
           type="button"
-          onClick={() => setRetry((value) => value + 1)}
+          onClick={() => {
+            setState("loading")
+            setRetry((value) => value + 1)
+          }}
           className="inline-flex min-h-11 items-center rounded-control border border-ink px-5 py-3 text-sm font-semibold text-ink"
         >
           Retry session check
