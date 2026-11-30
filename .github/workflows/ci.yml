@@ -82,6 +82,9 @@ jobs:
         run: node scripts/verify-playwright-browsers.mjs
       - name: Check formatting
         run: pnpm format:check
+      - name: Identify remaining formatting failures
+        if: failure()
+        run: pnpm exec prettier --list-different .
       - name: Lint
         run: pnpm lint
       - name: Type-check
