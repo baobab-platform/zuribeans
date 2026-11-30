@@ -8,14 +8,14 @@
 
 Develop the largest coherent business scope across R0–R3 in parallel using isolated real components and synthetic data. Release order remains governed; development order is not release order. A missing upstream dependency blocks only the affected proof or execution. It does not justify fabricating authority, activating a proposed contract or stopping unrelated safe source work.
 
-| Boundary | Required evidence | Explicit exclusion |
-| --- | --- | --- |
-| D1 — mergeable increment | Accepted applicable contract, scoped implementation, targeted positive/negative tests, reproducible build, applicable security checks/reviews, migration/rollback where relevant | Whole capability, protected deployment, external certification |
-| D2 — native implementation | All applicable native requirements, real persistence and transaction behaviour | Live external providers |
-| D3 — connected development | Real components, disposable environment, synthetic actors/data, exact pins, independent durable readback, refusal/replay/teardown | Production credentials or legal activation |
-| D4 — work-package acceptance | Original Shared EA cases and evidence requirements | Production GO |
-| S — protected staging | Applicable EA Gate D, protected infrastructure, provider/security qualification | Automatic production activation |
-| P — production | EA Gate E and release-specific legal/business/security/operations approval plus CP activation | Unrelated future release completion |
+| Boundary                     | Required evidence                                                                                                                                                                | Explicit exclusion                                             |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| D1 — mergeable increment     | Accepted applicable contract, scoped implementation, targeted positive/negative tests, reproducible build, applicable security checks/reviews, migration/rollback where relevant | Whole capability, protected deployment, external certification |
+| D2 — native implementation   | All applicable native requirements, real persistence and transaction behaviour                                                                                                   | Live external providers                                        |
+| D3 — connected development   | Real components, disposable environment, synthetic actors/data, exact pins, independent durable readback, refusal/replay/teardown                                                | Production credentials or legal activation                     |
+| D4 — work-package acceptance | Original Shared EA cases and evidence requirements                                                                                                                               | Production GO                                                  |
+| S — protected staging        | Applicable EA Gate D, protected infrastructure, provider/security qualification                                                                                                  | Automatic production activation                                |
+| P — production               | EA Gate E and release-specific legal/business/security/operations approval plus CP activation                                                                                    | Unrelated future release completion                            |
 
 D1–D4 are local reporting labels only. Shared EA Gates A–E remain unchanged.
 

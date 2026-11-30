@@ -11,13 +11,13 @@ key. Components never call Medusa directly. ERP and Pulse are not browser depend
 
 ## Data behaviour
 
-| Data | Rendering and cache rule |
-| --- | --- |
-| Marketing content | Static/server rendered |
-| Public catalogue | Server rendered; revalidation may be added after catalogue volatility is measured |
-| Availability | Dynamic or short-lived |
-| Buyer pricing | Authenticated, private and never placed in a shared cache |
-| Cart, account, checkout | Dynamic and private |
+| Data                    | Rendering and cache rule                                                          |
+| ----------------------- | --------------------------------------------------------------------------------- |
+| Marketing content       | Static/server rendered                                                            |
+| Public catalogue        | Server rendered; revalidation may be added after catalogue volatility is measured |
+| Availability            | Dynamic or short-lived                                                            |
+| Buyer pricing           | Authenticated, private and never placed in a shared cache                         |
+| Cart, account, checkout | Dynamic and private                                                               |
 
 ## B2B capability ownership
 
