@@ -57,7 +57,7 @@ The current ZuriBeans main branch already contains substantial public, buyer, su
 
 ### 1. ZuriBeans #176 — buyer identity/context consumer
 
-The PR correctly separates Baobab IAM identity from the legacy Medusa customer session, keeps confidential credentials server-side, sends distinct human and workload evidence to Trade, treats Organisation/market as selection hints rather than authority, and keeps the buyer commit compatibility endpoint inert (404) until an accepted Trade operation contract exists. The 22 Shared contract blob pins and separate EA v2.3 governance pin are useful source provenance.
+The PR correctly separates Baobab IAM identity from the legacy Medusa customer session, keeps confidential credentials server-side, sends distinct human and workload evidence to Trade, treats Organisation/market as selection hints rather than authority, and keeps the buyer commit compatibility endpoint inert (404). Trade #189 does contain a development/integration-gated `POST /store/b2b/buyer-commit` route, but Trade's own DEV-07 route-ownership document calls it an integration candidate and requires #189's hold to be lifted and merged before ZuriBeans consumes it. The BFF must also pin/validate the accepted request/response contract and qualify a genuine IAM/CP buyer positive with independent persisted readback; the 404 is correct until those conditions are met. The 22 Shared contract blob pins and separate EA v2.3 governance pin are useful source provenance.
 
 Prior exact-head CI run [46443028898](https://github.com/baobab-platform/zuribeans/actions/runs/46443028898) failed at `Check formatting`. The diagnostic listed six files:
 - `src/app/api/buyer/workspace/resolve/route.test.ts`
