@@ -1,4 +1,3 @@
-import { NextRequest } from "next/server"
 import { afterEach, expect, it, vi } from "vitest"
 import { POST } from "./route"
 
@@ -15,16 +14,7 @@ it("keeps the uncontracted buyer commit route inert under every local flag", asy
   vi.stubEnv("ZURIBEANS_TRADE_PUBLISHABLE_KEY", "pk_test_only")
   const fetcher = vi.fn<typeof fetch>()
   vi.stubGlobal("fetch", fetcher)
-  const request = new NextRequest("https://zuribeans.example.test/api/buyer/commit", {
-    method: "POST",
-    headers: {
-      origin: "https://zuribeans.example.test",
-      "content-type": "application/json",
-    },
-    body: JSON.stringify({ cartId: "cart_test", organisationId: "not-authoritative" }),
-  })
-
-  const response = POST(request)
+  const response = POST()
   expect(response.status).toBe(404)
   expect(response.headers.get("cache-control")).toBe("no-store")
   expect(response.headers.has("set-cookie")).toBe(false)
