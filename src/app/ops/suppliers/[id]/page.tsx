@@ -66,7 +66,8 @@ export default async function OpsSupplierDetailPage({
           : ""}
       </p>
       <p className="text-sm text-muted">
-        Audit attribution: <code>staff:ops</code> (shared interim key; not a named staff identity).
+        Audit attribution: <code>staff:ops</code> (shared interim key; not a named staff
+        identity).
       </p>
       {error ? (
         <Alert title="Action failed" tone="danger">
@@ -159,7 +160,7 @@ export default async function OpsSupplierDetailPage({
                     <input type="hidden" name="id" value={id} />
                     <input type="hidden" name="certificationId" value={c.id} />
                     <input type="hidden" name="outcome" value="verified" />
-                      <Button type="submit" size="sm" variant="secondary">
+                    <Button type="submit" size="sm" variant="secondary">
                       Verify
                     </Button>
                   </form>
@@ -167,7 +168,7 @@ export default async function OpsSupplierDetailPage({
                     <input type="hidden" name="id" value={id} />
                     <input type="hidden" name="certificationId" value={c.id} />
                     <input type="hidden" name="outcome" value="rejected" />
-                      <Button type="submit" size="sm" variant="danger">
+                    <Button type="submit" size="sm" variant="danger">
                       Reject
                     </Button>
                   </form>
