@@ -7,7 +7,7 @@ import {
 import { SESSION } from "@/lib/iam/oidc/handlers"
 import { readAuthSettings } from "@/lib/iam/oidc/settings"
 import { createConfidentialStoreFromEnv } from "@/lib/iam/store/redis-backend"
-import { OPAQUE_HANDLE } from "@/lib/iam/session-store"
+import { OPAQUE_HANDLE } from "@/lib/iam/store/confidential-store"
 
 const ALLOWED_FIELDS = new Set(["csrfToken", "organisationId", "countryCode"])
 
