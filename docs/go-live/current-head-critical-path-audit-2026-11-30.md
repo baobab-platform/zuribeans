@@ -1,6 +1,6 @@
 # ZuriBeans Go-Live v3.0 — critical-path current-head audit
 
-**Audit timestamp:** 2026-11-30 18:50 SAST  
+**Audit timestamp:** 2026-11-30 18:55 SAST  
 **Authority:** ZB-GOLIVE-MP-001 v3.0 implementation directive; v2.0 remains the accepted programme baseline pending formal v3.0 approval.  
 **Scope:** Current-head companion PRs that materially affect the first coordinated delivery cycle. This is a bounded critical-path audit, not a claim that every open PR in every Baobab repository has been reviewed.  
 **Acceptance rule:** D1 source merge, D2 native implementation, D3 connected development, D4 work-package acceptance and protected release acceptance remain separate. Passing component or CI workflows does not promote a capability automatically.
@@ -108,7 +108,7 @@ TMS #32 is a pure-domain D1 correction that reconstructs route snapshots and ref
 
 ### 7. Payments and Subscriptions
 
-Payments #51 adds a deterministic multi-partial-refund identity/idempotency regression. Its exact-head Foundation, secret scan, Rust CI, native PG17 and Payments D1 workflows pass. The test remains sandbox/component evidence; it does not establish durable PostgreSQL refund reservation, provider execution, settlement, webhook reconciliation or ERP posting.
+Payments #51 is a test-only increment adding deterministic multi-partial-refund identity/idempotency coverage to the sandbox service; its exact-head Foundation, secret scan, Rust CI, native PG17 and Payments D1 workflows pass. Separately, Payments main already contains and wires a native development/integration API path: PostgreSQL 17 journal/reservations, IAM/CP authority checks, a bounded HyperSwitch transport, and native refund/capture execution behind the development/integration activation policy. This is not protected staging/production activation or merchant certification. Real PSP/webhook signature and bank-statement evidence, settlement reconciliation and native ERP financial posting remain outstanding. Trade's existing Medusa payment-bridge currently owns local orchestration/status models and must be reconciled to Payments authority; this P1 integration is tracked in Trade issue [#255](https://github.com/baobab-platform/baobab-trade/issues/255).
 
 Subscriptions is also not greenfield. Main at `345bf282ddfc6844d7421c58f3b735974a55b8ce` already contains a Java 21/PostgreSQL billing projection service, CP current-authority reader, durable inboxes, provider journal and a Kill Bill REST adapter. Its README explicitly keeps commercial readiness BLOCKED: the bounded worker is observation-only, financial dispatch is hard-disabled, no event transport/publisher worker or backbone relay is configured, and the Payments contract client is not configured or invoked. The open PR inventory (#60/#61/#64/#65) contains dependency/security/Codespaces maintenance, not a new billing-domain implementation. No current-main workflow runs or combined status receipts were returned. Reuse the existing engine and finish its accepted Shared receiver, IAM/CP approval, connected event transport, provider qualification and Payments handoff in separate increments; do not create a second billing engine.
 
