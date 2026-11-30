@@ -80,32 +80,8 @@ jobs:
         run: chown 0:0 /github/home
       - name: Launch every pinned browser
         run: node scripts/verify-playwright-browsers.mjs
-      - name: Emit formatted Go-Live register for correction
-        if: always()
-        run: |
-          pnpm exec prettier docs/go-live/register.md | base64 -w0
       - name: Check formatting
         run: pnpm format:check
-      - name: DEV-07 bounded formatter source readback (read-only CI workspace)
-        if: failure()
-        run: |
-          pnpm exec prettier --write src/lib/iam/buyer/workload.ts src/lib/iam/buyer/commit.ts src/lib/iam/buyer/commit.test.ts src/lib/iam/buyer/handoff.ts src/lib/iam/oidc/handlers.ts src/lib/observability/w3c.ts src/lib/observability/w3c.test.ts src/app/api/buyer/commit/route.ts
-          node - <<'NODE'
-          const {readFileSync} = require('node:fs')
-          const files = [
-            'src/lib/iam/buyer/workload.ts',
-            'src/lib/iam/buyer/commit.ts',
-            'src/lib/iam/buyer/commit.test.ts',
-            'src/lib/iam/buyer/handoff.ts',
-            'src/lib/iam/oidc/handlers.ts',
-            'src/lib/observability/w3c.ts',
-            'src/lib/observability/w3c.test.ts',
-            'src/app/api/buyer/commit/route.ts',
-          ]
-          for (const file of files) {
-            console.log('DEV07_FORMATTED_SOURCE ' + file + ' ' + readFileSync(file).toString('base64'))
-          }
-          NODE
       - name: Lint
         run: pnpm lint
       - name: Type-check
