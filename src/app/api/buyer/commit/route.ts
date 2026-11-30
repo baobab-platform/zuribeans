@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic"
  * Keep this compatibility endpoint inert: no session lookup, credential use,
  * tracing export or network request is performed.
  */
-export function POST(_request: NextRequest): Response {
+export function POST(): Response {
   return new Response(null, {
     status: 404,
     headers: { "Cache-Control": "no-store" },
