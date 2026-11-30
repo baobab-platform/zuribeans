@@ -370,32 +370,6 @@ describe("confidential buyer handoff (source tests, not native qualification)", 
     expect(await response.text()).not.toMatch(/private_token|principal|context_id/)
   })
 
-  it("refuses the uncontracted buyer commit endpoint with zero outbound effects under every local flag", async () => {
-    vi.stubEnv("ZURIBEANS_BUYER_COMMIT_ENABLED", "true")
-    vi.stubEnv("ZURIBEANS_BUYER_HANDOFF_ENABLED", "true")
-    vi.stubEnv("ZURIBEANS_IAM_ENVIRONMENT", "development")
-    vi.stubEnv("ZURIBEANS_TRADE_BASE_URL", "https://trade.example.test")
-    vi.stubEnv("ZURIBEANS_TRADE_PUBLISHABLE_KEY", target.publishableKey)
-    const fetcher = vi.fn<typeof fetch>()
-    const handlers = authHandlers({
-      settings: () => settings,
-      store: () => ({ readSession: async () => session() }) as never,
-      fetcher,
-    })
-    const request = new NextRequest("https://zuribeans.example.test/api/buyer/commit", {
-      method: "POST",
-      headers: {
-        cookie: `${SESSION}=${"a".repeat(43)}`,
-        "content-type": "application/json",
-        origin: settings.origin,
-        "sec-fetch-site": "same-origin",
-      },
-      body: JSON.stringify({ ...selection, csrfToken: "c".repeat(43) }),
-    })
-    const response = await handlers.buyerCommit(request)
-    expect(response.status).toBe(404)
-    expect(fetcher).not.toHaveBeenCalled()
-  })
   it("has no Medusa, CP or insecure endpoint fallback", () => {
     expect(readBuyerHandoffSettings({})).toBeNull()
     expect(() =>

@@ -249,13 +249,6 @@ export function authHandlers(deps: AuthDependencies = production) {
             : denied()
       }
     },
-    /** No accepted Trade buyer-commit operation contract exists. Keep this
-     * compatibility endpoint unconditionally unavailable and perform no
-     * credential, session-store or network operation.
-     */
-    async buyerCommit(_request: NextRequest) {
-      return denied(404)
-    },
     /** Local logout remains possible when IAM is unavailable. It revokes
      * custody, not the provider's SSO session; no fabricated global logout claim.
      */
