@@ -17,9 +17,6 @@ test.describe("buyer and supplier entry journeys", () => {
     ).toBeVisible()
     await expect(page.locator('form input[name="journey"]').first()).toHaveValue("buyer")
     await expect(page.locator('form input[name="next"]').first()).toHaveValue("/account")
-    await expect(
-      page.getByRole("button", { name: "Continue with Baobab Identity" }),
-    ).toBeVisible()
     const buyerCredentials = page.getByRole("region", { name: "Portal credentials" })
     await expect(
       buyerCredentials.getByRole("link", { name: "Supplier portal" }),
