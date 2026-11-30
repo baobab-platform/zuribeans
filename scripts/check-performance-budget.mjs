@@ -62,11 +62,33 @@ const measured = {
   totalCss: css.reduce((total, file) => total + file.bytes, 0),
   largestPublicImage: largestImage.bytes,
 }
+function overBudget(budget, actual, maximum, path) {
+  if (actual <= maximum) return []
+  return [
+    {
+      budget,
+      ...(path ? { path } : {}),
+      actual,
+      maximum,
+    },
+  ]
+}
+
 const oversized = [
-  ...(measured.totalJavaScript > limits.totalJavaScript ? [{ budget: "totalJavaScript", actual: measured.totalJavaScript, maximum: limits.totalJavaScript }] : []),
-  ...(measured.largestJavaScriptChunk > limits.largestJavaScriptChunk ? [{ budget: "largestJavaScriptChunk", path: largestJavaScript.path, actual: measured.largestJavaScriptChunk, maximum: limits.largestJavaScriptChunk }] : []),
-  ...(measured.totalCss > limits.totalCss ? [{ budget: "totalCss", actual: measured.totalCss, maximum: limits.totalCss }] : []),
-  ...(measured.largestPublicImage > limits.largestPublicImage ? [{ budget: "largestPublicImage", path: largestImage.path, actual: measured.largestPublicImage, maximum: limits.largestPublicImage }] : []),
+  ...overBudget("totalJavaScript", measured.totalJavaScript, limits.totalJavaScript),
+  ...overBudget(
+    "largestJavaScriptChunk",
+    measured.largestJavaScriptChunk,
+    limits.largestJavaScriptChunk,
+    largestJavaScript.path,
+  ),
+  ...overBudget("totalCss", measured.totalCss, limits.totalCss),
+  ...overBudget(
+    "largestPublicImage",
+    measured.largestPublicImage,
+    limits.largestPublicImage,
+    largestImage.path,
+  ),
 ]
 
 // Persist the actual inventory before enforcing limits so failed CI runs retain
