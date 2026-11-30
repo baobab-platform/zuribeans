@@ -123,6 +123,15 @@ export function JourneyAuth({
                   Continue with secure buyer SSO
                 </Button>
               </form>
+              <p className="mt-3 text-xs leading-5 text-muted">
+                Platform identity is separate from your trading account session. Trade rechecks
+                buyer membership and purchasing authority for each operation.
+              </p>
+              <form action="/api/iam/login" method="post" className="mt-2">
+                <Button type="submit" size="lg" variant="outline" className="w-full">
+                  Continue with Baobab Identity
+                </Button>
+              </form>
             </>
           ) : null}
         </>
