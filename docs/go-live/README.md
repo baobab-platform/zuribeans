@@ -10,6 +10,7 @@ The [unversioned original 30-gate plan](../adr/ZuriBeans%20Go-Live%20Implementat
 ## Working records
 
 - [Execution register](register.md) — current bounded source/document audit, owners, blockers and next actions.
+- [Current-head critical-path audit](current-head-critical-path-audit-2026-11-30.md) — exact PR heads, CI evidence, cross-owner blockers and next actions as of 30 November.
 - [v3 development execution plan](development-execution-v3.md) — D1–D4 implementation tracks, proof requirements and sequencing.
 - [Capability demand census](capability-demand-census.md) — C/P/I/Q/A remain independent states; no local capability keys.
 - [Cross-repository dependencies](cross-repo-dependencies.md) — owner boundaries and external dependencies.
