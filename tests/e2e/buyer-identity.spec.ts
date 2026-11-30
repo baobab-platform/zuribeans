@@ -27,7 +27,9 @@ const workspaceForm = `<!doctype html>
   </body>
 </html>`
 
-test("buyer workspace browser form sends only a selection hint and CSRF token", async ({ page }) => {
+test("buyer workspace browser form sends only a selection hint and CSRF token", async ({
+  page,
+}) => {
   let sessionCookieSeen = false
   const submitted: { body: URLSearchParams | null } = { body: null }
 
@@ -40,7 +42,7 @@ test("buyer workspace browser form sends only a selection hint and CSRF token", 
       await route.fulfill({
         status: 200,
         contentType: "text/html",
-        body: workspaceForm.replace("</form>", '</form><p>Buyer context verified</p>'),
+        body: workspaceForm.replace("</form>", "</form><p>Buyer context verified</p>"),
       })
       return
     }
@@ -61,7 +63,8 @@ test("buyer workspace browser form sends only a selection hint and CSRF token", 
       status: 303,
       headers: {
         location: "/buyer/workspace?status=selected",
-        "set-cookie": "zb_buyer_workspace_selection=%7B%22organisationId%22%3A%22" +
+        "set-cookie":
+          "zb_buyer_workspace_selection=%7B%22organisationId%22%3A%22" +
           organisationId +
           "%22%2C%22countryCode%22%3A%22UG%22%7D; Path=/; Max-Age=60; Secure; HttpOnly; SameSite=Strict",
       },
@@ -106,8 +109,4 @@ test("buyer workspace browser form sends only a selection hint and CSRF token", 
   await expect(page.getByText("Buyer context verified")).toBeVisible()
 
   expect(sessionCookieSeen).toBe(true)
-  expect(submitted.body?.get("organisationId")).toBe(organisationId)
-  expect(submitted.body?.get("countryCode")).toBe("UG")
-  expect(submitted.body?.get("csrfToken")).toBe(csrfToken)
-  expect([...submitted.body!.keys()].sort()).toEqual(["countryCode", "csrfToken", "organisationId"])
-})
+  expect(submitted.body?.get("organisationId")).toBÿÿÿÿÿÿ
