@@ -53,13 +53,16 @@ describe("BuyerIdentityWorkspace", () => {
     expect(screen.queryByLabelText(/Canonical buyer Organisation ID/)).toBeNull()
   })
 
-  it("distinguishes an unavailable session check from a signed-out session", async () => {
-    vi.stubGlobal(
-      "fetch",
-      vi.fn<typeof fetch>().mockResolvedValue(new Response(null, { status: 503 })),
-    )
+  it("distinguishes an unavailable session check and retries the session lookup", async () => {
+    const fetcher = vi
+      .fn<typeof fetch>()
+      .mockResolvedValueOnce(new Response(null, { status: 503 }))
+      .mockResolvedValueOnce(session())
+    vi.stubGlobal("fetch", fetcher)
     render(<BuyerIdentityWorkspace />)
-    expect(await screen.findByRole("button", { name: "Retry session check" })).toBeTruthy()
+    fireEvent.click(await screen.findByRole("button", { name: "Retry session check" }))
+    expect(await screen.findByLabelText(/Canonical buyer Organisation ID/)).toBeTruthy()
+    expect(fetcher).toHaveBeenCalledTimes(2)
     expect(screen.queryByRole("link", { name: "Sign in" })).toBeNull()
   })
 
