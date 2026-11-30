@@ -46,9 +46,7 @@ beforeEach(() => {
 
 describe("POST /api/buyer/workspace/resolve", () => {
   it("stores only a short-lived selection hint after same-origin and CSRF validation", async () => {
-    const response = await POST(
-      request({ csrfToken, organisationId, countryCode: "UG" }),
-    )
+    const response = await POST(request({ csrfToken, organisationId, countryCode: "UG" }))
 
     expect(response.status).toBe(303)
     expect(response.headers.get("location")).toBe(
@@ -76,7 +74,9 @@ describe("POST /api/buyer/workspace/resolve", () => {
   })
 
   it("rejects invalid CSRF and refuses extra authority fields", async () => {
-    const badCsrf = await POST(request({ csrfToken: "x".repeat(43), organisationId, countryCode: "UG" }))
+    const badCsrf = await POST(
+      request({ csrfToken: "x".repeat(43), organisationId, countryCode: "UG" }),
+    )
     expect(badCsrf.headers.get("location")).toContain("status=invalid")
     expect(badCsrf.cookies.get(BUYER_WORKSPACE_SELECTION_COOKIE)).toBeUndefined()
 
