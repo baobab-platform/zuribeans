@@ -1,10 +1,7 @@
 "use client"
 
 import { useActionState } from "react"
-import {
-  resolveBuyerContextAction,
-  type BuyerActionState,
-} from "@/app/buyer/workspace/actions"
+import { resolveBuyerContextAction, type BuyerActionState } from "@/app/buyer/workspace/actions"
 
 const initialState: BuyerActionState = { status: "idle" }
 
