@@ -30,6 +30,11 @@ export default defineConfig({
     command: `pnpm ${process.env.CI ? "start" : "dev"} --hostname 127.0.0.1`,
     env: {
       ...process.env,
+      // Browser acceptance proves the real estate routes fail closed when the
+      // confidential BFF is not enabled; synthetic OIDC/Trade success paths
+      // are covered by the server-handler unit suites.
+      ZURIBEANS_IAM_BFF_ENABLED: "false",
+      ZURIBEANS_BFF_STORE_ENABLED: "false",
       NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL ?? "http://127.0.0.1:3000",
     },
     url: "http://127.0.0.1:3000/api/health",
