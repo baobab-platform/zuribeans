@@ -34,6 +34,7 @@ export interface ConfidentialBackend {
 }
 export const newOpaqueHandle = () => randomBytes(32).toString("base64url")
 const HANDLE = /^[A-Za-z0-9_-]{43}$(?![\s\S])/
+export const OPAQUE_HANDLE = HANDLE
 const ID = /^[a-z][a-z0-9-]{0,31}$(?![\s\S])/
 const boundedTime = z.number().int().positive().max(Number.MAX_SAFE_INTEGER)
 const secret = z.string().min(1).max(16384)
