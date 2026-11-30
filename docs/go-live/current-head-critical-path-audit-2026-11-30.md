@@ -52,6 +52,7 @@ The current ZuriBeans main branch already contains substantial public, buyer, su
 | CMS estate delivery | PRs #70/#74 and security PR #73 | Reuse the existing confirmed-outbox and durable estate-receipt work, respecting its stacked merge order; it does not solve Insights collection listing |
 | TMS | PR #32, head `dd830a5c716d0b7c374bc4f6d8fe39453e08d0fd` | Suitable scoped D1 domain increment; no persistence, authority, booking or dispatch claim |
 | Payments | PR #51, head `06ab9bd9098c7fc2211de7157053db2b189a559f` | Suitable scoped D1 regression; no durable provider refund or settlement claim |
+| Subscriptions | Main `345bf282ddfc6844d7421c58f3b735974a55b8ce`; open PRs #60/#61/#64/#65 are security, action/dependency and Codespaces maintenance | Reuse existing Java21/PG17 billing projection, CP authority reader, durable inbox/provider journal and Kill Bill REST adapter; commercial provider, event transport and Payments handoff remain disabled/unqualified |
 
 ## Findings and required actions
 
@@ -99,7 +100,7 @@ The PR is a narrowly scoped development provisioning capability and explicitly d
 - Shared #478 proposes ADR-SHARED-046 and a context-bound read-only `content.entry.list` operation. It does not add a canonical capability, CP binding, IAM grant, CMS route or runtime. Keep the proposal separate from its future canonical contract implementation.
 - CP #479 proposes development-only People provider choice with separate maker/checker and PostgreSQL compare-and-swap. It does not create employer/legal authority or a People provider certification. Require exact-head CP CI, independent review and revocation negatives before merge.
 
-### 6. CMS, TMS and Payments
+### 6. CMS and TMS
 
 CMS #70/#74 are stacked: #74's durable per-estate receipt implementation is based on #70's confirmed broker/outbox branch and must retain that merge ordering and migration reconciliation. Its local PG17/RabbitMQ/signed HTTP receiver proof is not live CDN freshness or connected CP/IAM provider qualification. CMS #73's redirect/SSRF and transport-error redaction work is a separate security increment. None of these PRs provides the missing Insights article-list contract; Shared #478 must be accepted and implemented before the ZuriBeans CMS adapter can enumerate content.
 
@@ -107,7 +108,13 @@ TMS #32 is a pure-domain D1 correction that reconstructs route snapshots and ref
 
 Payments #51 adds a deterministic multi-partial-refund identity/idempotency regression. Its exact-head Foundation, secret scan, Rust CI, native PG17 and Payments D1 workflows pass. The test remains sandbox/component evidence; it does not establish durable PostgreSQL refund reservation, provider execution, settlement, webhook reconciliation or ERP posting.
 
-### 7. Trade Docs, Regulations, Pulse and ERP
+### 7. Payments and Subscriptions
+
+Payments #51 adds a deterministic multi-partial-refund identity/idempotency regression. Its exact-head Foundation, secret scan, Rust CI, native PG17 and Payments D1 workflows pass. The test remains sandbox/component evidence; it does not establish durable PostgreSQL refund reservation, provider execution, settlement, webhook reconciliation or ERP posting.
+
+Subscriptions is also not greenfield. Main at `345bf282ddfc6844d7421c58f3b735974a55b8ce` already contains a Java 21/PostgreSQL billing projection service, CP current-authority reader, durable inboxes, provider journal and a Kill Bill REST adapter. Its README explicitly keeps commercial readiness BLOCKED: the bounded worker is observation-only, financial dispatch is hard-disabled, no event transport/publisher worker or backbone relay is configured, and the Payments contract client is not configured or invoked. The open PR inventory (#60/#61/#64/#65) contains dependency/security/Codespaces maintenance, not a new billing-domain implementation. No current-main workflow runs or combined status receipts were returned. Reuse the existing engine and finish its accepted Shared receiver, IAM/CP approval, connected event transport, provider qualification and Payments handoff in separate increments; do not create a second billing engine.
+
+### 8. Trade Docs, Regulations, Pulse and ERP
 
 - **Trade Docs #24** is a PostgreSQL 17 draft-only persistence increment with opaque IDs, append-only version/artifact/relationship guards, tenant/lineage constraints and direct-SQL negative tests. Its five exact-head workflows passed. The PR explicitly does not qualify HYB-03, custody, IAM/CP issuer mandate, an issuer/provider, outbox or Customs API. It is a candidate D1 foundation subject to independent code review and migration/rollback review.
 - **Trade Docs #25** is stacked on #24, adds Shared v2 draft-domain modelling and private S3-compatible custody machinery, and its four recorded exact-head workflows passed. Its own body explicitly withholds live S3/KMS/Object Lock, malware scanner, restricted DB role, CP/IAM mandate, issued-document and protected provider qualification. Do not merge #25 to main ahead of #24 or treat fake-S3 SDK tests as provider qualification. PR #26 remains stacked on security PR #22; PR #23 is candidate-only capability intent, not an active provider.
