@@ -1,0 +1,33 @@
+name: Temporary review formatter
+on:
+  push:
+    branches:
+      - feat/zb-golive-mp-v3-development-first
+      - feat/zb-p0a-p0b-p0c-consumer
+permissions:
+  contents: read
+  packages: read
+jobs:
+  format:
+    runs-on: ubuntu-26.04
+    container:
+      image: ghcr.io/baobab-platform/baobab-dev:1.4.4-frontend-e2e@sha256:eb9c401cea16c4f333c28b250dd455e505752dfc6d11e9779a182a02bc207213
+      credentials:
+        username: ${{ github.actor }}
+        password: ${{ secrets.GITHUB_TOKEN }}
+      options: --user 0
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Install private dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          printf '//npm.pkg.github.com/:_authToken=%s\n' "$NODE_AUTH_TOKEN" > "$HOME/.npmrc"
+          pnpm install --frozen-lockfile
+      - name: Format reviewed documents and emit exact diff
+        run: |
+          pnpm exec prettier --write docs/architecture.md docs/go-live/development-execution-v3.md docs/go-live/register.md docs/go-live/p0-application-increments.md src/app/buyer/login/page.tsx src/app/buyer/workspace/page.tsx src/components/buyer/identity-workspace.tsx src/components/buyer/identity-workspace.test.tsx src/lib/iam/buyer/commit.test.ts src/lib/iam/buyer/handoff.test.ts src/lib/iam/buyer/handoff.ts
+          git diff --no-ext-diff -- docs/architecture.md docs/go-live/development-execution-v3.md docs/go-live/register.md docs/go-live/p0-application-increments.md src/app/buyer/login/page.tsx src/app/buyer/workspace/page.tsx src/components/buyer/identity-workspace.tsx src/components/buyer/identity-workspace.test.tsx src/lib/iam/buyer/commit.test.ts src/lib/iam/buyer/handoff.test.ts src/lib/iam/buyer/handoff.ts
+          git status --short
