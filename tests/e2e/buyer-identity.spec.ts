@@ -6,11 +6,11 @@ import { expect, test } from "@playwright/test"
  * paths are tested by oidc.test.ts and handoff.test.ts with synthetic peers,
  * not by replacing the application routes with browser-side fixtures.
  */
-test("buyer identity entry uses real handlers and fails closed while BFF is disabled", async ({ page }) => {
+test("buyer identity entry uses real handlers and fails closed while BFF is disabled", async ({
+  page,
+}) => {
   await page.goto("/buyer/login")
-  await expect(
-    page.getByRole("button", { name: "Continue with Baobab Identity" }),
-  ).toBeVisible()
+  await expect(page.getByRole("button", { name: "Continue with Baobab Identity" })).toBeVisible()
 
   const loginResponsePromise = page.waitForResponse(
     (response) =>
@@ -25,12 +25,8 @@ test("buyer identity entry uses real handlers and fails closed while BFF is disa
   expect(loginResponse.headers()["cache-control"]).toContain("no-store")
 
   await page.goto("/buyer/workspace")
-  await expect(
-    page.getByRole("heading", { level: 1, name: "Buyer workspace" }),
-  ).toBeVisible()
-  await expect(
-    page.getByText(/secure identity session is temporarily unavailable/i),
-  ).toBeVisible()
+  await expect(page.getByRole("heading", { level: 1, name: "Buyer workspace" })).toBeVisible()
+  await expect(page.getByText(/secure identity session is temporarily unavailable/i)).toBeVisible()
   await expect(page.locator('form[action="/api/buyer/workspace/resolve"]')).toHaveCount(0)
 
   const selectionResponse = await page.request.post("/api/buyer/workspace/resolve", {
