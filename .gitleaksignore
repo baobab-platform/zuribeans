@@ -4,3 +4,8 @@
 78ba02737bdda695f6f1e8ea1fe4bd474aa2fa47:scripts/verify-medusa-2212-consumer.mjs:generic-api-key:59
 cdbdc52b7e5722177180af2e107367d29b4d9fb7:scripts/verify-medusa-2212-consumer.mjs:generic-api-key:59
 8dc0525d2b69bd43a22b44bba248641e824cf674:scripts/verify-medusa-2212-consumer.mjs:generic-api-key:84
+
+# Exact false positives: immutable Shared Git blob IDs in contracts.lock.yaml.
+# These two line/rule/fingerprint entries do not exempt the lock file or any other hash.
+9a1ea7176352e14eff1f703f516e77cdefb60ffd:contracts.lock.yaml:generic-api-key:33
+9a1ea7176352e14eff1f703f516e77cdefb60ffd:contracts.lock.yaml:generic-api-key:49

@@ -2,14 +2,26 @@ import "server-only"
 import { randomUUID } from "node:crypto"
 import { z } from "zod"
 import type { ConfidentialSession } from "../store/confidential-store"
-import { AuthenticationDenied, secureUrl, type AuthSettings } from "../oidc/settings"
+import {
+  AuthenticationDenied,
+  UpstreamUnavailable,
+  secureUrl,
+  type AuthSettings,
+} from "../oidc/settings"
 import { requireCurrentIamSession } from "../oidc/authority"
 import { fetchJson } from "../oidc/transport"
 import { currentBffWorkloadCredential } from "./workload"
 
+export const BUYER_WORKSPACE_SELECTION_COOKIE = "zb_buyer_workspace_selection"
+
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
 const RESOURCE = /^[a-z][a-z0-9]*(?:_[a-z0-9]+)*$/
 const PUBLISHABLE_KEY = z.string().regex(/^pk_[A-Za-z0-9_-]{16,512}$/)
+const COMPACT_JWS = z
+  .string()
+  .min(16)
+  .max(8192)
+  .regex(/^[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+$/)
 export const buyerSelection = z
   .object({
     organisationId: z.string().regex(UUID),
@@ -77,6 +89,14 @@ const context = z
   })
   .passthrough()
 
+/** Trade refusal is distinct from a lost human session and from transient upstream outage. */
+export class BuyerContextRefused extends Error {
+  constructor() {
+    super("Buyer context refused")
+    this.name = "BuyerContextRefused"
+  }
+}
+
 /** Each operation rechecks the human, obtains the BFF's separate credential,
  * and asks Trade to resolve Principal/estate/membership/current Market through
  * CP. Nothing in this function grants or persists purchasing authority. */
@@ -95,35 +115,57 @@ export async function resolveBuyerHandoff(
       endpoint.pathname !== "/store/b2b/buyer-context" ||
       endpoint.origin === new URL(settings.issuer).origin
     )
-      throw new Error()
+      throw new AuthenticationDenied()
+    // Preserve a human-session failure as 401; the UI must not mistake a
+    // downstream membership refusal for a request to sign in again.
     const human = await requireCurrentIamSession(session, settings, fetcher)
-    const caller = await currentBffWorkloadCredential(settings, fetcher)
-    if (Date.now() >= Math.min(human.expiresAt, caller.expiresAt)) throw new Error()
-    const correlation = randomUUID()
-    const result = context.parse(
-      await fetchJson(
-        endpoint.href,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${caller.accessToken}`,
-            "Content-Type": "application/json",
-            "X-Correlation-ID": correlation,
-            // Required by Medusa's Store router. This is instance routing,
-            // never estate provenance, buyer identity or permission to buy.
-            "x-publishable-api-key": publishableKey,
-          },
-          body: JSON.stringify({
-            subject_token: session.accessToken,
-            subject_token_type: "urn:ietf:params:oauth:token-type:access_token",
-            requested_organisation_id: selection.organisationId,
-            requested_country_code: selection.countryCode,
-            correlation_id: correlation,
-          }),
-        },
-        fetcher,
-      ),
+    let caller: Awaited<ReturnType<typeof currentBffWorkloadCredential>>
+    try {
+      caller = await currentBffWorkloadCredential(settings, fetcher)
+    } catch (error) {
+      if (error instanceof UpstreamUnavailable) throw error
+      throw new BuyerContextRefused()
+    }
+    // Shared identity/v1 buyer handoff v1.1 requires a 16â8192 character compact JWS subject_token.
+    // This is shape/size preflight only, not signature verification. Trade is the canonical
+    // verifier for both signatures/issuers/audiences/actor types and client_id === human azp.
+    if (
+      !COMPACT_JWS.safeParse(session.accessToken).success ||
+      !COMPACT_JWS.safeParse(caller.accessToken).success
     )
+      throw new AuthenticationDenied()
+    if (Date.now() >= Math.min(human.expiresAt, caller.expiresAt)) throw new AuthenticationDenied()
+    const correlation = randomUUID()
+    let result: z.infer<typeof context>
+    try {
+      result = context.parse(
+        await fetchJson(
+          endpoint.href,
+          {
+            method: "POST",
+            headers: {
+              Authorization: `Bearer ${caller.accessToken}`,
+              "Content-Type": "application/json",
+              "X-Correlation-ID": correlation,
+              // Required by Medusa's Store router. This is instance routing,
+              // never estate provenance, buyer identity or permission to buy.
+              "x-publishable-api-key": publishableKey,
+            },
+            body: JSON.stringify({
+              subject_token: session.accessToken,
+              subject_token_type: "urn:ietf:params:oauth:token-type:access_token",
+              requested_organisation_id: selection.organisationId,
+              requested_country_code: selection.countryCode,
+              correlation_id: correlation,
+            }),
+          },
+          fetcher,
+        ),
+      )
+    } catch (error) {
+      if (error instanceof UpstreamUnavailable) throw error
+      throw new BuyerContextRefused()
+    }
     const now = Date.now(),
       evaluated = Date.parse(result.evaluated_at),
       expires = Date.parse(result.expires_at)
@@ -139,14 +181,14 @@ export async function resolveBuyerHandoff(
       expires > caller.tokenExpiresAt ||
       new Set(result.roles).size !== result.roles.length
     )
-      throw new Error()
+      throw new BuyerContextRefused()
     // expires_in is an integer duration and can conservatively round below
     // IAM's absolute expiry. Trade independently binds its context to the
     // absolute issuer bounds. Clip this token-free display summary to our
     // tighter custody/advertised deadline instead of rejecting that valid
     // context. The context itself is never returned or extended by the BFF.
     const summaryExpiry = Math.min(expires, human.expiresAt, caller.expiresAt)
-    if (summaryExpiry <= now) throw new Error()
+    if (summaryExpiry <= now) throw new AuthenticationDenied()
     // A narrow display summary only. Never expose either token, provider body,
     // Principal, raw context/decision or an opaque server-side session record.
     return {
@@ -155,7 +197,13 @@ export async function resolveBuyerHandoff(
       roles: result.roles,
       expiresAt: summaryExpiry,
     }
-  } catch {
+  } catch (error) {
+    if (
+      error instanceof AuthenticationDenied ||
+      error instanceof UpstreamUnavailable ||
+      error instanceof BuyerContextRefused
+    )
+      throw error
     throw new AuthenticationDenied()
   }
 }

@@ -17,11 +17,14 @@ test.describe("buyer and supplier entry journeys", () => {
     ).toBeVisible()
     await expect(page.locator('form input[name="journey"]').first()).toHaveValue("buyer")
     await expect(page.locator('form input[name="next"]').first()).toHaveValue("/account")
+    const buyerCredentials = page.getByRole("region", { name: "Portal credentials" })
+    await expect(buyerCredentials.getByRole("link", { name: "Supplier portal" })).toHaveAttribute(
+      "href",
+      "/supplier/login",
+    )
     await expect(
-      page
-        .getByRole("region", { name: "Portal credentials" })
-        .getByRole("link", { name: "Supplier portal" }),
-    ).toHaveAttribute("href", "/supplier/login")
+      buyerCredentials.getByRole("button", { name: "Continue with Baobab Identity" }),
+    ).toBeVisible()
 
     await page.goto("/buyer/register")
     await expect(

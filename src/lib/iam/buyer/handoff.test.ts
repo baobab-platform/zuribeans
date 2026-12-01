@@ -10,6 +10,14 @@ import { readBuyerHandoffSettings, resolveBuyerHandoff } from "./handoff"
 
 const ORG = "019a0915-a8c0-7000-8000-00000000a001"
 const OTHER = "019a0915-a8c0-7000-8000-00000000a002"
+function syntheticJws(claims: Record<string, string>) {
+  const header = Buffer.from(JSON.stringify({ alg: "RS256", typ: "JWT" })).toString("base64url")
+  const payload = Buffer.from(JSON.stringify(claims)).toString("base64url")
+  const signature = Buffer.from("deterministic-test-signature").toString("base64url")
+  return `${header}.${payload}.${signature}`
+}
+const HUMAN_TOKEN = syntheticJws({ sub: "synthetic-human" })
+const WORKLOAD_TOKEN = syntheticJws({ client_id: "baobab-dev-zuribeans-bff" })
 const settings: AuthSettings = {
   origin: "https://zuribeans.example.test",
   issuer: "https://iam.example.test",
@@ -27,7 +35,7 @@ const selection = { organisationId: ORG, countryCode: "UG" }
 const session = (): ConfidentialSession => ({
   issuer: settings.issuer,
   subject: "synthetic-human",
-  accessToken: "private-human-evidence",
+  accessToken: HUMAN_TOKEN,
   csrfToken: "c".repeat(43),
   createdAt: Date.now() - 1000,
   expiresAt: Date.now() + 120000,
@@ -40,6 +48,7 @@ function peer(
     context?: object
     failTrade?: boolean
     expiresIn?: number
+    workloadToken?: string
   } = {},
 ) {
   const calls: Array<{ url: string; headers: Headers; body: string }> = []
@@ -70,19 +79,21 @@ function peer(
         "Basic " + Buffer.from(settings.clientId + ":" + settings.clientSecret).toString("base64"),
       )
       return Response.json({
-        access_token: "private-bff-evidence",
+        access_token: change.workloadToken ?? WORKLOAD_TOKEN,
         expires_in: change.expiresIn ?? 60,
         token_type: "Bearer",
       })
     }
     if (url.endsWith("/introspect")) {
       expect(headers.has("x-publishable-api-key")).toBe(false)
-      const human = new URLSearchParams(body).get("token") === "private-human-evidence"
+      const human =
+        new URLSearchParams(body).get("token") !== (change.workloadToken ?? WORKLOAD_TOKEN)
       return Response.json({
         active: true,
         iss: settings.issuer,
         sub: human ? "synthetic-human" : settings.clientId,
         client_id: settings.clientId,
+        actor_type: human ? "human" : "workload",
         aud: ["baobab-trade"],
         scope: human ? "openid trade:buy" : "trade:buyer-handoff",
         exp: Math.floor(Date.now() / 1000) + (human ? 120 : 60),
@@ -91,11 +102,11 @@ function peer(
     }
     expect(url).toBe(target.endpoint)
     if (change.failTrade) return Response.json({ private_token: "never-release" }, { status: 503 })
-    expect(headers.get("authorization")).toBe("Bearer private-bff-evidence")
+    expect(headers.get("authorization")).toBe("Bearer " + (change.workloadToken ?? WORKLOAD_TOKEN))
     expect(headers.get("x-publishable-api-key")).toBe(target.publishableKey)
     expect(headers.get("authorization")).not.toContain("human")
     const request = JSON.parse(body)
-    expect(request.subject_token).toBe("private-human-evidence")
+    expect(request.subject_token).toBe(session().accessToken)
     expect(request.requested_organisation_id).toBe(ORG)
     expect(request.requested_country_code).toBe("UG")
     expect(request).not.toHaveProperty("tenant_id")
@@ -187,6 +198,8 @@ describe("confidential buyer handoff (source tests, not native qualification)", 
     { caller: { active: false } },
     { caller: { scope: "trade:buy trade:buyer-handoff" } },
     { caller: { aud: "baobab-control-plane" } },
+    { human: { actor_type: "workload" } },
+    { caller: { actor_type: "human" } },
   ])("refuses invalid issuer evidence before forwarding to Trade: %j", async (change) => {
     const p = peer(change)
     await expect(
@@ -207,6 +220,156 @@ describe("confidential buyer handoff (source tests, not native qualification)", 
       resolveBuyerHandoff(session(), settings, target, selection, p.fetcher),
     ).rejects.toThrow()
   })
+  it.each(["human", "workload"])("refuses opaque %s access tokens before Trade", async (kind) => {
+    const p = peer({ workloadToken: kind === "workload" ? "opaque-workload-token" : undefined })
+    const value = session()
+    if (kind === "human") value.accessToken = "opaque-human-token"
+    await expect(
+      resolveBuyerHandoff(value, settings, target, selection, p.fetcher),
+    ).rejects.toThrow()
+    expect(p.calls.some((call) => call.url === target.endpoint)).toBe(false)
+  })
+  it.each(["a.b.c", "12345678901.a.b", `${"a".repeat(8190)}.b.c`])(
+    "rejects subject tokens outside the Shared v1.1 length/shape bounds before Trade: %s",
+    async (token) => {
+      const value = session()
+      value.accessToken = token
+      const p = peer()
+      await expect(
+        resolveBuyerHandoff(value, settings, target, selection, p.fetcher),
+      ).rejects.toThrow()
+      expect(p.calls.some((call) => call.url === target.endpoint)).toBe(false)
+    },
+  )
+  it("rejects an oversized workload JWS before Trade", async () => {
+    const p = peer({ workloadToken: `${"a".repeat(8190)}.b.c` })
+    await expect(
+      resolveBuyerHandoff(session(), settings, target, selection, p.fetcher),
+    ).rejects.toThrow()
+    expect(p.calls.some((call) => call.url === target.endpoint)).toBe(false)
+  })
+  it("distinguishes an expired/invalid session from transient IAM unavailability", async () => {
+    const records = new Map<string, string>()
+    const store = new ConfidentialSessionStore(
+      {
+        execute: async ([op, key, value]) => {
+          if (op === "SET") {
+            records.set(key, value)
+            return "OK"
+          }
+          if (op === "DEL") return records.delete(key) ? 1 : 0
+          return records.get(key) ?? null
+        },
+      },
+      { active: "test", keys: { test: randomBytes(32) } },
+      "source-test",
+    )
+    const handle = await store.createSession(session())
+    const request = new NextRequest(settings.origin + "/api/iam/session", {
+      headers: { cookie: `${SESSION}=${handle}` },
+    })
+    const offline = authHandlers({
+      settings: () => settings,
+      store: () => store,
+      fetcher: vi.fn<typeof fetch>(async () => {
+        throw new Error("private network detail")
+      }),
+    })
+    const unavailable = await offline.session(request)
+    expect(unavailable.status).toBe(503)
+    expect(await unavailable.text()).not.toContain("private network detail")
+
+    const revoked = authHandlers({
+      settings: () => settings,
+      store: () => store,
+      fetcher: vi.fn<typeof fetch>(async () => Response.json({ active: false })),
+    })
+    expect((await revoked.session(request)).status).toBe(401)
+  })
+
+  it("returns retryable unavailability for a transient buyer-context upstream failure", async () => {
+    const records = new Map<string, string>()
+    const store = new ConfidentialSessionStore(
+      {
+        execute: async ([op, key, value]) => {
+          if (op === "SET") {
+            records.set(key, value)
+            return "OK"
+          }
+          if (op === "DEL") return records.delete(key) ? 1 : 0
+          return records.get(key) ?? null
+        },
+      },
+      { active: "test", keys: { test: randomBytes(32) } },
+      "source-test",
+    )
+    const value = session()
+    const handle = await store.createSession(value)
+    const fetcher = vi.fn<typeof fetch>(async () => {
+      throw new Error("private network detail")
+    })
+    const handlers = authHandlers({
+      settings: () => settings,
+      store: () => store,
+      buyerSettings: () => target,
+      fetcher,
+    })
+    const request = new NextRequest(settings.origin + "/api/buyer/context", {
+      method: "POST",
+      headers: {
+        cookie: `${SESSION}=${handle}`,
+        origin: settings.origin,
+        "content-type": "application/json",
+        "sec-fetch-site": "same-origin",
+      },
+      body: JSON.stringify({ ...selection, csrfToken: value.csrfToken }),
+    })
+    const response = await handlers.buyerContext(request)
+    expect(response.status).toBe(503)
+    expect(await response.text()).not.toContain("private network detail")
+    expect(fetcher).toHaveBeenCalledTimes(1)
+  })
+
+  it("returns a generic 403 for a Trade buyer-context refusal without converting it to session loss", async () => {
+    const records = new Map<string, string>()
+    const store = new ConfidentialSessionStore(
+      {
+        execute: async ([op, key, value]) => {
+          if (op === "SET") {
+            records.set(key, value)
+            return "OK"
+          }
+          if (op === "DEL") return records.delete(key) ? 1 : 0
+          return records.get(key) ?? null
+        },
+      },
+      { active: "test", keys: { test: randomBytes(32) } },
+      "source-test",
+    )
+    const value = session()
+    const handle = await store.createSession(value)
+    const p = peer({ context: { canonical_organisation_id: OTHER } })
+    const handlers = authHandlers({
+      settings: () => settings,
+      store: () => store,
+      buyerSettings: () => target,
+      fetcher: p.fetcher,
+    })
+    const request = new NextRequest(settings.origin + "/api/buyer/context", {
+      method: "POST",
+      headers: {
+        cookie: `${SESSION}=${handle}`,
+        origin: settings.origin,
+        "content-type": "application/json",
+        "sec-fetch-site": "same-origin",
+      },
+      body: JSON.stringify({ ...selection, csrfToken: value.csrfToken }),
+    })
+    const response = await handlers.buyerContext(request)
+    expect(response.status).toBe(403)
+    expect(await response.text()).not.toMatch(/private_token|principal|context_id/)
+  })
+
   it("has no Medusa, CP or insecure endpoint fallback", () => {
     expect(readBuyerHandoffSettings({})).toBeNull()
     expect(() =>
