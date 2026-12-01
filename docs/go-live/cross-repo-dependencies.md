@@ -24,7 +24,6 @@
 
 Keep scope strictly B2B; ZuriBeans does not adopt Thamani's logistics-first estate nor its changing B2C/B2B release contract. Legal/corridor products are qualified in both countries independently. No assumption that corporate ownership grants seller or portfolio-reporting authority. Do not treat the list as exhaustive infrastructure/service discovery; update it after source-head and runtime audits.
 
-
 ## 30 November current dependency decisions and blockers
 
 The following are current cross-repository dependencies discovered during the v3.0 implementation audit. They supplement, and do not rewrite, the historical ownership map above.
@@ -41,4 +40,3 @@ The following are current cross-repository dependencies discovered during the v3
 | Infrastructure → DEV-11               | Infrastructure #69 closed unmerged; [#72](https://github.com/baobab-platform/infrastructure/pull/72) is the current successor with 16 passing workflows. L4-OPS-01, genuine buyer-origin execution and the actual eight-owner join remain blocked.                                                                    | Join original IAM/CP/ZuriBeans/Trade/ERP events with independent custody, trace, replay and teardown evidence.                                                                                  |
 | Infrastructure → DEV-10               | [Infrastructure #77](https://github.com/baobab-platform/infrastructure/pull/77) restores Codespaces on baobab-dev v1.4.4; Infrastructure CI passes but its Foundation capability-resolution gate fails.                                                                                                               | Do not treat v1.4.4 as an approved baseline. Use only a policy-verified image or minimal repository-native development environments.                                                            |
 | CMS → public estate                   | Shared #478 remains a proposed content-listing/delivery capability; the current public estate still lacks a qualified Payload cutover/withdrawal/cache path.                                                                                                                                                          | Accept the canonical content contract, then implement CMS delivery and publication lifecycle.                                                                                                   |
-
