@@ -65,6 +65,10 @@ export default async function OpsSupplierDetailPage({
           ? ` · ${detail.organisation.erpBusinessPartnerId}`
           : ""}
       </p>
+      <p className="text-sm text-muted">
+        Actions are recorded as <code>staff:ops</code>. This is a shared-key marker, not a named
+        staff identity.
+      </p>
       {error ? (
         <Alert title="Action failed" tone="danger">
           {error === "transition"
@@ -101,10 +105,6 @@ export default async function OpsSupplierDetailPage({
               </Select>
             </label>
             <label className="block text-sm font-semibold">
-              Actor label
-              <Input name="actor" type="text" defaultValue="ops" required />
-            </label>
-            <label className="block text-sm font-semibold">
               Reason
               <Input name="reason" type="text" />
             </label>
@@ -126,7 +126,6 @@ export default async function OpsSupplierDetailPage({
                   <input type="hidden" name="id" value={id} />
                   <input type="hidden" name="capabilityId" value={c.id} />
                   <input type="hidden" name="outcome" value="verified" />
-                  <input type="hidden" name="actor" value="ops" />
                   <Button type="submit" size="sm" variant="secondary">
                     Verify
                   </Button>
@@ -135,7 +134,6 @@ export default async function OpsSupplierDetailPage({
                   <input type="hidden" name="id" value={id} />
                   <input type="hidden" name="capabilityId" value={c.id} />
                   <input type="hidden" name="outcome" value="rejected" />
-                  <input type="hidden" name="actor" value="ops" />
                   <Button type="submit" size="sm" variant="danger">
                     Reject
                   </Button>
@@ -162,7 +160,6 @@ export default async function OpsSupplierDetailPage({
                     <input type="hidden" name="id" value={id} />
                     <input type="hidden" name="certificationId" value={c.id} />
                     <input type="hidden" name="outcome" value="verified" />
-                    <input type="hidden" name="actor" value="ops" />
                     <Button type="submit" size="sm" variant="secondary">
                       Verify
                     </Button>
@@ -171,7 +168,6 @@ export default async function OpsSupplierDetailPage({
                     <input type="hidden" name="id" value={id} />
                     <input type="hidden" name="certificationId" value={c.id} />
                     <input type="hidden" name="outcome" value="rejected" />
-                    <input type="hidden" name="actor" value="ops" />
                     <Button type="submit" size="sm" variant="danger">
                       Reject
                     </Button>
@@ -201,7 +197,6 @@ export default async function OpsSupplierDetailPage({
           <Input name="kind" placeholder="kind e.g. cert" required />
           <Input name="label" placeholder="label" required />
           <Input name="externalReference" placeholder="URI or offline note" />
-          <Input name="actor" defaultValue="ops" />
           <Button type="submit">Add reference</Button>
         </form>
       </Card>
@@ -227,7 +222,6 @@ export default async function OpsSupplierDetailPage({
         <div className="flex flex-wrap gap-3">
           <form action={opsErpReadyAction}>
             <input type="hidden" name="id" value={id} />
-            <input type="hidden" name="actor" value="ops" />
             <Button type="submit" variant="secondary">
               Mark ERP READY
             </Button>
@@ -235,7 +229,6 @@ export default async function OpsSupplierDetailPage({
           {canProject ? (
             <form action={opsErpProjectAction}>
               <input type="hidden" name="id" value={id} />
-              <input type="hidden" name="actor" value="ops" />
               <Button type="submit" disabled={!erpConfigured}>
                 Project to ERP (READY → PROJECTED)
               </Button>
